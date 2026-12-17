@@ -1,0 +1,3414 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a14">
+<meta name="description" content="Ежедневная когнитивная тренировка: память, внимание, логика, творчество, сообразительность и метакогниция. Работает офлайн.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Мозг">
+<title>Тренировка мозга</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+/* ============================================================
+   Тренировка мозга — оформление
+   Тёмная тема, «нейронный» фон, стеклянные карточки, неон.
+   ============================================================ */
+
+:root{
+  --bg0:#05060f;
+  --bg1:#0b0b1c;
+  --bg2:#120a24;
+  --neon-p:#a855f7;   /* фиолетовый */
+  --neon-c:#22d3ee;   /* циан */
+  --neon-m:#f472b6;   /* маджента */
+  --neon-g:#34d399;   /* мягкий зелёный (нейтральный «успех») */
+  --text:#eef0ff;
+  --muted:#a3a8c7;
+  --dim:#787e9e;
+  --line:rgba(168,85,247,.22);
+  --glass:rgba(255,255,255,.055);
+  --glass-2:rgba(255,255,255,.085);
+  --radius:20px;
+  --fs:16px;
+  --tap:56px;
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px);
+  --safe-r:env(safe-area-inset-right,0px);
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:var(--fs);-webkit-text-size-adjust:100%}
+html[data-fs="1"]{--fs:14.5px}
+html[data-fs="2"]{--fs:16px}
+html[data-fs="3"]{--fs:18.5px}
+
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(1200px 800px at 15% -10%, #1b0f3a 0%, transparent 55%),
+    radial-gradient(900px 700px at 110% 10%, #062432 0%, transparent 50%),
+    radial-gradient(800px 800px at 50% 120%, #2a0a2a 0%, transparent 55%),
+    linear-gradient(180deg, var(--bg0), var(--bg1) 45%, var(--bg2));
+  background-attachment:fixed;
+  overflow-x:hidden;
+  line-height:1.45;
+}
+body[data-theme="light"]{
+  --bg0:#eef1fb; --bg1:#e8ecf9; --bg2:#f4ecff;
+  --text:#15182b; --muted:#4b5170; --dim:#6b7192;
+  --glass:rgba(255,255,255,.72);
+  --glass-2:rgba(255,255,255,.9);
+  --line:rgba(120,80,200,.25);
+  background:
+    radial-gradient(900px 700px at 10% -10%, #dcd6ff 0%, transparent 60%),
+    radial-gradient(800px 600px at 110% 10%, #cdeffb 0%, transparent 55%),
+    linear-gradient(180deg,#f2f5ff,#f7f2ff);
+  background-attachment:fixed;
+}
+
+#neural{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.9}
+body[data-theme="light"] #neural{opacity:.5}
+
+.wrap{position:relative;z-index:1;max-width:580px;margin:0 auto;
+  padding:calc(10px + var(--safe-t)) calc(14px + var(--safe-r)) calc(106px + var(--safe-b)) calc(14px + var(--safe-l));}
+
+/* ---------- общие элементы ---------- */
+.hidden{display:none !important}
+h1,h2,h3,h4{margin:0 0 .35em;line-height:1.2;letter-spacing:-.2px}
+h1{font-size:1.5rem}
+h2{font-size:1.22rem}
+h3{font-size:1.02rem}
+p{margin:.35em 0 .7em}
+small{color:var(--muted)}
+.muted{color:var(--muted)}
+.dim{color:var(--dim);font-size:.82em}
+.center{text-align:center}
+.row{display:flex;gap:10px;align-items:center}
+.row.wrap-r{flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grow{flex:1}
+.mt{margin-top:14px}.mt-s{margin-top:8px}.mb{margin-bottom:14px}
+
+.card{
+  background:linear-gradient(160deg, var(--glass-2), var(--glass));
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:var(--radius);
+  padding:16px;
+  backdrop-filter:blur(16px) saturate(140%);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);
+  box-shadow:0 10px 34px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.07);
+  position:relative;
+  overflow:hidden;
+}
+.card::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(400px 120px at 0% 0%, rgba(34,211,238,.10), transparent 70%);
+}
+body[data-theme="light"] .card{box-shadow:0 8px 26px rgba(60,50,120,.14), inset 0 1px 0 #fff}
+.card + .card{margin-top:12px}
+
+.btn{
+  -webkit-appearance:none;appearance:none;border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.06);color:var(--text);
+  font:inherit;font-weight:600;font-size:1rem;
+  min-height:var(--tap);padding:12px 18px;border-radius:16px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  cursor:pointer;transition:transform .12s ease, filter .2s ease, background .2s ease;
+  width:100%;text-align:center;
+}
+.btn:active{transform:scale(.975)}
+.btn.primary{
+  background:linear-gradient(135deg, var(--neon-p), #6d28d9 55%, var(--neon-c));
+  border-color:transparent;color:#fff;
+  box-shadow:0 8px 26px rgba(168,85,247,.38), 0 0 0 1px rgba(255,255,255,.08) inset;
+}
+.btn.cyan{background:linear-gradient(135deg,#0e7490,var(--neon-c));border-color:transparent;color:#04121a}
+.btn.magenta{background:linear-gradient(135deg,#9d174d,var(--neon-m));border-color:transparent;color:#fff}
+.btn.ghost{background:transparent}
+.btn.small{min-height:44px;font-size:.9rem;padding:8px 14px;border-radius:12px;width:auto}
+.btn:disabled{opacity:.45;filter:grayscale(.4)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.btn-row > .btn{flex:1 1 140px;width:auto}
+
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 12px;border-radius:999px;font-size:.8rem;font-weight:600;
+  border:1px solid var(--line);background:rgba(168,85,247,.12);color:#e9d5ff;
+}
+body[data-theme="light"] .chip{color:#4c1d95}
+.chip.cyan{border-color:rgba(34,211,238,.4);background:rgba(34,211,238,.12);color:#a5f3fc}
+body[data-theme="light"] .chip.cyan{color:#0e7490}
+.chip.pink{border-color:rgba(244,114,182,.4);background:rgba(244,114,182,.12);color:#fbcfe8}
+body[data-theme="light"] .chip.pink{color:#9d174d}
+
+.neon{color:#c4b5fd;text-shadow:0 0 18px rgba(168,85,247,.65)}
+.neon-c{color:#67e8f9;text-shadow:0 0 18px rgba(34,211,238,.55)}
+body[data-theme="light"] .neon{color:#6d28d9;text-shadow:none}
+body[data-theme="light"] .neon-c{color:#0e7490;text-shadow:none}
+
+.bar{height:9px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden}
+.bar > i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--neon-c),var(--neon-p),var(--neon-m));
+  transition:width .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 14px rgba(168,85,247,.6)}
+
+.tile{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);
+  border-radius:16px;padding:12px;text-align:center}
+.tile .v{font-size:1.28rem;font-weight:800;letter-spacing:-.5px}
+.tile .k{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+
+/* ---------- верхняя панель / навигация ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;min-height:44px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.2px}
+.brand .orb{width:26px;height:26px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%, #67e8f9, #a855f7 60%, #4c1d95);
+  box-shadow:0 0 16px rgba(168,85,247,.8);animation:pulse 3.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.14);opacity:1}}
+
+.navbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  padding:6px calc(8px + var(--safe-r)) calc(6px + var(--safe-b)) calc(8px + var(--safe-l));
+  background:rgba(10,10,24,.78);
+  border-top:1px solid rgba(255,255,255,.08);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
+}
+body[data-theme="light"] .navbar{background:rgba(255,255,255,.86)}
+.navbar button{
+  border:0;background:transparent;color:var(--dim);font:inherit;font-size:.66rem;font-weight:600;
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:12px;cursor:pointer;
+}
+.navbar button .ic{font-size:1.14rem;line-height:1.1;filter:grayscale(.5) opacity(.8)}
+.navbar button[aria-current="true"]{color:#e9d5ff;background:rgba(168,85,247,.16)}
+.navbar button[aria-current="true"] .ic{filter:none}
+body[data-theme="light"] .navbar button[aria-current="true"]{color:#6d28d9}
+
+/* ---------- главный экран ---------- */
+.hero{padding:18px}
+.hero .lvl{display:flex;align-items:baseline;gap:8px}
+.hero .lvl b{font-size:1.75rem;letter-spacing:-1px}
+.streak-ring{display:flex;align-items:center;gap:10px}
+.flame{font-size:1.5rem;filter:drop-shadow(0 0 10px rgba(244,114,182,.8))}
+
+.quote{border-left:2px solid var(--neon-c);padding-left:10px;color:var(--muted);font-size:.88rem}
+
+/* ---------- экраны ---------- */
+.screen{animation:fadeIn .28s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- упражнения: общее ---------- */
+.ex-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.ex-title{font-weight:800;font-size:.95rem}
+.ex-sub{font-size:.76rem;color:var(--muted)}
+.ex-timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.02rem;
+  padding:4px 10px;border-radius:12px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);color:#a5f3fc}
+body[data-theme="light"] .ex-timer{color:#0e7490}
+.ex-timer.warn{background:rgba(244,114,182,.16);border-color:rgba(244,114,182,.45);color:#fbcfe8}
+.ex-body{min-height:260px;display:flex;flex-direction:column;justify-content:center}
+.ex-foot{display:flex;gap:8px;margin-top:12px}
+.ex-foot .btn{width:auto;flex:1}
+
+.prompt{text-align:center;font-size:1.02rem;color:var(--muted);margin-bottom:12px}
+
+/* N-back сетка */
+.nback-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:330px;margin:0 auto}
+.nback-cell{aspect-ratio:1/1;border-radius:16px;border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.04);transition:background .12s, box-shadow .12s, transform .12s}
+.nback-cell.on{background:radial-gradient(circle at 40% 35%, #67e8f9, #a855f7 70%, #5b21b6);
+  box-shadow:0 0 26px rgba(168,85,247,.85);transform:scale(.96);border-color:transparent}
+.nback-letter{font-size:5.2rem;font-weight:800;text-align:center;letter-spacing:4px;
+  min-height:150px;display:flex;align-items:center;justify-content:center;
+  color:#c4b5fd;text-shadow:0 0 30px rgba(168,85,247,.8)}
+body[data-theme="light"] .nback-letter{color:#6d28d9;text-shadow:none}
+.nback-word{font-size:2.7rem}
+
+/* Струп */
+.stroop-word{font-size:3.2rem;font-weight:900;text-align:center;letter-spacing:2px;
+  min-height:120px;display:flex;align-items:center;justify-content:center;text-transform:uppercase}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt-btn{min-height:60px;font-size:1.02rem;font-weight:700;border-radius:16px;
+  border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--text);
+  display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-family:inherit;padding:10px}
+.opt-btn:active{transform:scale(.97)}
+.opt-btn .dot{width:14px;height:14px;border-radius:50%;box-shadow:0 0 10px currentColor}
+.opt-btn.sel{outline:2px solid var(--neon-c)}
+.stroop-keys{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* переключение правил */
+.rule-banner{text-align:center;font-weight:800;font-size:1.06rem;padding:10px;border-radius:14px;
+  border:1px dashed rgba(168,85,247,.5);background:rgba(168,85,247,.1);margin-bottom:12px;color:#e9d5ff}
+body[data-theme="light"] .rule-banner{color:#5b21b6}
+.stim{font-size:3.6rem;font-weight:900;text-align:center;min-height:110px;display:flex;align-items:center;justify-content:center;letter-spacing:2px}
+
+/* последовательности / фигуры */
+.seq-view{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;
+  font-size:1.5rem;font-weight:800;margin:10px 0 16px}
+.seq-view .cell{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.seq-view .cell.q{border:1px dashed var(--neon-c);color:#67e8f9;background:rgba(34,211,238,.1)}
+body[data-theme="light"] .seq-view .cell.q{color:#0e7490}
+.fig-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0 14px}
+.fig-box{width:74px;height:74px;border-radius:14px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}
+.fig-box.q{border:2px dashed var(--neon-c)}
+.fig-opt{width:78px;height:78px;border-radius:14px;background:rgba(255,255,255,.05);
+  border:2px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:.15s}
+.fig-opt:active,.fig-opt.sel{border-color:var(--neon-c);box-shadow:0 0 18px rgba(34,211,238,.5);transform:translateY(-2px)}
+.fig-opts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* ввод ответа */
+.input-row{display:flex;gap:8px}
+input[type="text"],input[type="number"],textarea,select{
+  font:inherit;color:var(--text);background:rgba(0,0,0,.28);
+  border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:13px 14px;width:100%;
+  min-height:50px;outline:none;
+}
+body[data-theme="light"] input,body[data-theme="light"] textarea,body[data-theme="light"] select{background:#fff}
+input:focus,textarea:focus,select:focus{border-color:var(--neon-c);box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+textarea{min-height:110px;resize:vertical}
+
+/* обратная связь в пробе */
+.feedback{text-align:center;padding:12px;border-radius:14px;font-weight:700;animation:fadeIn .2s ease}
+.feedback.ok{background:rgba(52,211,153,.14);color:#6ee7b7;border:1px solid rgba(52,211,153,.35)}
+.feedback.no{background:rgba(148,163,184,.16);color:#cbd5e1;border:1px solid rgba(148,163,184,.35)}
+.feedback .ans{font-weight:800;letter-spacing:.5px}
+
+/* AUT */
+.aut-time{font-size:2rem;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;margin:2px 0 6px}
+.idea-list{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.idea{background:rgba(168,85,247,.16);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:.85rem}
+.cat-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.cat-tag{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);border-radius:999px;
+  padding:8px 12px;font:inherit;font-size:.82rem;color:var(--text);cursor:pointer}
+.cat-tag[aria-pressed="true"]{background:rgba(34,211,238,.2);border-color:var(--neon-c);color:#a5f3fc}
+body[data-theme="light"] .cat-tag[aria-pressed="true"]{color:#0e7490}
+
+/* уверенность */
+.conf-slider{width:100%;-webkit-appearance:none;height:34px;background:transparent}
+.conf-slider::-webkit-slider-runnable-track{height:10px;border-radius:99px;
+  background:linear-gradient(90deg,var(--neon-c),var(--neon-p),var(--neon-m))}
+.conf-slider::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;
+  background:#fff;margin-top:-10px;box-shadow:0 0 16px rgba(168,85,247,.9);border:2px solid #a855f7}
+.conf-slider::-moz-range-track{height:10px;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#a855f7,#f472b6)}
+.conf-slider::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid #a855f7}
+.conf-val{font-size:2.4rem;font-weight:900;text-align:center;letter-spacing:-1px}
+.conf-presets{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+/* перерыв / дыхание */
+.breath{width:170px;height:170px;border-radius:50%;margin:14px auto;position:relative;
+  border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--muted)}
+.breath::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle, rgba(34,211,238,.35), rgba(168,85,247,.18) 55%, transparent 70%);
+  transform:scale(.55);transition:transform 4s ease-in-out, opacity 4s ease-in-out}
+.breath.in::before{transform:scale(1);opacity:1}
+.breath.out::before{transform:scale(.55);opacity:.5;transition-duration:6s}
+
+/* графики */
+svg.chart{width:100%;height:auto;display:block;overflow:visible}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.75rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+
+/* календарь */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .dow{font-size:.66rem;color:var(--dim);text-align:center;text-transform:uppercase}
+.cal .day{aspect-ratio:1/1;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:.78rem;position:relative;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);color:var(--dim)}
+.cal .day.blank{background:transparent;border-color:transparent}
+.cal .day.trained{background:linear-gradient(160deg, rgba(34,211,238,.35), rgba(168,85,247,.5));
+  color:#fff;border-color:transparent;font-weight:700}
+.cal .day.rest{background:rgba(255,255,255,.02);border-style:dashed;color:var(--dim)}
+.cal .day.today{outline:2px solid var(--neon-m);outline-offset:1px}
+.cal .day .mark{position:absolute;right:3px;bottom:2px;font-size:.55rem;line-height:1}
+.cal .day .dotx{position:absolute;left:3px;top:3px;width:5px;height:5px;border-radius:50%;background:#fbbf24}
+
+/* достижения */
+.ach{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.ach + .ach{margin-top:8px}
+.ach .badge{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;background:linear-gradient(135deg,var(--neon-p),var(--neon-c));flex:0 0 44px}
+.ach.locked{opacity:.55}
+.ach.locked .badge{background:rgba(255,255,255,.08);filter:grayscale(1)}
+.ach .t{font-weight:700;font-size:.93rem}
+.ach .d{font-size:.78rem;color:var(--muted)}
+
+/* список */
+.list-item{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.list-item:last-child{border-bottom:0}
+.list-item .t{font-weight:600;font-size:.9rem}
+.list-item .d{font-size:.76rem;color:var(--muted)}
+
+/* настройки */
+.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.setting:last-child{border-bottom:0}
+.setting .lbl{font-weight:600;font-size:.93rem}
+.setting .hint{font-size:.75rem;color:var(--muted)}
+.switch{position:relative;width:54px;height:32px;flex:0 0 54px}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.switch span{position:absolute;inset:0;border-radius:99px;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.18);transition:.2s}
+.switch span::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;
+  background:#fff;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.switch input:checked + span{background:linear-gradient(135deg,var(--neon-p),var(--neon-c));border-color:transparent}
+.switch input:checked + span::after{left:25px}
+
+.seg{display:flex;gap:6px;background:rgba(255,255,255,.06);padding:5px;border-radius:14px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.82rem;font-weight:700;
+  padding:9px 6px;border-radius:10px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:linear-gradient(135deg,rgba(168,85,247,.85),rgba(34,211,238,.7));color:#fff}
+
+/* модалка */
+.modal-back{position:fixed;inset:0;z-index:80;background:rgba(4,4,12,.72);backdrop-filter:blur(6px);
+  display:flex;align-items:flex-end;justify-content:center;padding:0 0 0}
+.modal{width:100%;max-width:580px;max-height:92vh;overflow:auto;
+  border-radius:24px 24px 0 0;padding:20px 18px calc(20px + var(--safe-b));animation:slideUp .26s ease;
+  background:linear-gradient(180deg,#161230,#0d0b1c);border:1px solid rgba(255,255,255,.12);border-top:0}
+body[data-theme="light"] .modal{background:linear-gradient(180deg,#fff,#f4f1ff)}
+@keyframes slideUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+
+/* тост */
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + var(--safe-b));z-index:90;
+  background:rgba(25,20,50,.96);border:1px solid var(--line);color:var(--text);
+  padding:11px 16px;border-radius:14px;font-size:.86rem;max-width:92vw;
+  box-shadow:0 10px 30px rgba(0,0,0,.5);animation:fadeIn .2s ease}
+body[data-theme="light"] .toast{background:#fff}
+
+/* баннер обновления */
+.update-banner{position:fixed;left:12px;right:12px;top:calc(8px + var(--safe-t));z-index:95;
+  display:flex;gap:10px;align-items:center;justify-content:space-between;
+  background:linear-gradient(120deg,#4c1d95,#0e7490);color:#fff;padding:11px 14px;border-radius:16px;
+  box-shadow:0 10px 26px rgba(0,0,0,.45);font-size:.86rem}
+.update-banner .btn{width:auto;min-height:38px;font-size:.82rem;padding:6px 14px;background:#fff;color:#1e1b4b;font-weight:800}
+
+/* онбординг */
+.onb-dots{display:flex;gap:6px;justify-content:center;margin-top:16px}
+.onb-dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2)}
+.onb-dots i.on{background:var(--neon-c);box-shadow:0 0 10px var(--neon-c)}
+.onb-art{font-size:3.4rem;text-align:center;margin:6px 0 10px;filter:drop-shadow(0 0 22px rgba(168,85,247,.6))}
+
+/* процентиль */
+.pct-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.pct-row:last-child{border-bottom:0}
+.pct-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:6px}
+.pct-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--neon-c),var(--neon-m))}
+.disclaimer{font-size:.72rem;color:var(--dim);border:1px dashed rgba(255,255,255,.16);border-radius:12px;padding:8px 10px;margin-top:10px}
+
+/* факт дня */
+.fact-domain{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:#67e8f9;font-weight:800}
+body[data-theme="light"] .fact-domain{color:#0e7490}
+.fact-text{font-size:1.03rem;line-height:1.55;margin:10px 0}
+.fact-src{font-size:.76rem;color:var(--dim);font-style:italic}
+
+/* мелочи */
+.badge-soft{font-size:.7rem;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.08);color:var(--muted);font-weight:700}
+.kbd{font-size:.72rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:1px 6px}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.done-mark{color:var(--neon-g)}
+.session-progress{display:flex;gap:6px;margin-bottom:10px}
+.session-progress i{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.12)}
+.session-progress i.on{background:linear-gradient(90deg,var(--neon-c),var(--neon-p));box-shadow:0 0 10px rgba(168,85,247,.6)}
+.session-progress i.cur{background:var(--neon-c);animation:pulse 1.6s infinite}
+
+@media (max-width:360px){
+  .nback-letter{font-size:4rem}
+  .stroop-word{font-size:2.4rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001s !important;transition-duration:.001s !important}
+}
+</style>
+</head>
+<body data-theme="dark">
+<canvas id="neural" aria-hidden="true"></canvas>
+<div class="wrap" id="app">
+  <div id="screen"></div>
+</div>
+<nav class="navbar" id="navbar" aria-label="Основная навигация">
+  <button data-nav="home" aria-current="true"><span class="ic">◈</span><span>Сегодня</span></button>
+  <button data-nav="stats"><span class="ic">◔</span><span>Статистика</span></button>
+  <button data-nav="ach"><span class="ic">✦</span><span>Награды</span></button>
+  <button data-nav="diary"><span class="ic">✎</span><span>Дневник</span></button>
+  <button data-nav="settings"><span class="ic">⚙</span><span>Настройки</span></button>
+</nav>
+<div id="overlay"></div>
+<div id="toasts"></div>
+<script>
+
+'use strict';
+/* ============================================================
+   ДАННЫЕ: факты, достижения, нормативы
+   Все факты опираются на реальные публикации; формулировки
+   намеренно осторожные, без выдуманных цифр.
+   ============================================================ */
+
+/* ---------- Банк фактов дня (70 штук) ----------
+   d: домен (memory/attention/logic/creativity/meta)
+   t: текст, s: источник                                        */
+const FACTS = [
+  /* --- ПАМЯТЬ --- */
+  {id:1,d:'memory',t:'В мозге человека около 86 миллиардов нейронов. Упрочнение долговременной памяти связано с синтезом новых белков и перестройкой синапсов — этот процесс называют консолидацией.',s:'Azevedo et al., 2009, Journal of Comparative Neurology; Kandel, «В поисках памяти»'},
+  {id:2,d:'memory',t:'Младенческая амнезия — неумение вспомнить события первых 3–4 лет жизни — может объясняться не отсутствием следов памяти, а трудностями их извлечения во взрослом возрасте.',s:'Обзор в Trends in Cognitive Sciences (младенческая амнезия)'},
+  {id:3,d:'memory',t:'Эмоционально окрашенные события запоминаются лучше: положительные эмоции в сочетании с глубоким (не-REM) сном усиливают перцептивную память.',s:'Cahill & McGaugh, 1998, Trends in Neurosciences'},
+  {id:4,d:'memory',t:'Классическая работа Джорджа Миллера показала, что объём кратковременной памяти ограничен примерно 7±2 единицами, а более поздние оценки — около 4 «чанков».',s:'Miller, 1956, Psychological Review; Cowan, 2001, Behavioral and Brain Sciences'},
+  {id:5,d:'memory',t:'Кривая забывания Эббингауза: без повторения большая часть заученного материала теряется в первые часы и сутки, после чего забывание замедляется.',s:'Ebbinghaus, 1885, «О памяти»'},
+  {id:6,d:'memory',t:'Эффект проверки: попытка вспомнить материал (тестирование) укрепляет память сильнее, чем повторное чтение того же материала.',s:'Roediger & Karpicke, 2006, Psychological Science'},
+  {id:7,d:'memory',t:'Распределённое во времени повторение даёт более прочное запоминание, чем такое же количество повторений подряд («эффект интервалов»).',s:'Cepeda et al., 2006, Psychological Bulletin'},
+  {id:8,d:'memory',t:'Шахматисты лучше запоминают позиции фигур на доске, но лишь тогда, когда позиция осмысленна: память опирается на «чанки» — знакомые блоки информации.',s:'Chase & Simon, 1973, Cognitive Psychology'},
+  {id:9,d:'memory',t:'Во время сна, особенно в медленноволновой фазе, гиппокамп «проигрывает» дневной опыт, помогая переносить его в кору — поэтому недосып ухудшает закрепление навыков.',s:'Walker & Stickgold, 2006, Neuron'},
+  {id:10,d:'memory',t:'Рабочая память — не хранилище, а система активного удержания и обновления информации; её ёмкость предсказывает успешность в задачах на рассуждение.',s:'Baddeley, 2003, Nature Reviews Neuroscience'},
+  {id:11,d:'memory',t:'Проба «n-back» требует постоянного обновления содержимого рабочей памяти: нужно сравнивать текущий стимул с тем, что был n шагов назад.',s:'Kirchner, 1958, Journal of Experimental Psychology'},
+  {id:12,d:'memory',t:'Метаанализ тренировок рабочей памяти показал небольшой, но статистически значимый перенос на показатели текучего интеллекта (эффект около g ≈ 0,24), прежде всего относительно пассивного контроля.',s:'Au et al., 2015, Memory & Cognition'},
+  {id:13,d:'memory',t:'Зрительная рабочая память хранит объекты не как «фотографии», а как небольшой набор признаков; при предъявлении более 3–4 объектов точность воспроизведения заметно падает.',s:'Luck & Vogel, 1997, Nature'},
+  {id:14,d:'memory',t:'Эффект Зейгарник: прерванные незавершённые действия запоминаются лучше завершённых.',s:'Zeigarnik, 1927'},
+
+  /* --- ВНИМАНИЕ --- */
+  {id:15,d:'attention',t:'Внимание работает как «прожектор», который сканирует пространство с ритмом около 4–8 Гц; это явление называют ритмической выборкой внимания.',s:'VanRullen, 2016, Trends in Cognitive Sciences'},
+  {id:16,d:'attention',t:'Чтобы направить внимание на общий признак объекта (например, цвет), мозгу требуется порядка 200–250 мс; настройка на признак происходит не мгновенно.',s:'Liu, Stevens & Carrasco, 2007, Vision Research'},
+  {id:17,d:'attention',t:'«Эффект невидимой гориллы»: человек может не заметить объект, находящийся прямо в поле зрения, если его внимание занято другой задачей.',s:'Simons & Chabris, 1999, Perception'},
+  {id:18,d:'attention',t:'В эксперименте «мигание внимания» второе из двух близких по времени целей часто не осознаётся — обработка первой цели на время «закрывает» доступ второй.',s:'Raymond, Shapiro & Arnell, 1992, Journal of Experimental Psychology: Human Perception and Performance'},
+  {id:19,d:'attention',t:'Эффект Струпа: называть цвет чернил, которым написано название другого цвета, труднее и медленнее, чем читать само слово.',s:'Stroop, 1935, Journal of Experimental Psychology'},
+  {id:20,d:'attention',t:'Эффект слепоты к изменениям: даже крупные изменения в сцене можно не заметить, если между кадрами есть короткая пауза.',s:'Rensink, O\'Regan & Clark, 1997, Psychological Science'},
+  {id:21,d:'attention',t:'Тормозный контроль — способность подавлять автоматическую реакцию — измеряется задачами Струпа, «стоп-сигнала» и Go/No-Go.',s:'Diamond, 2013, Annual Review of Psychology'},
+  {id:22,d:'attention',t:'Устойчивое внимание колеблется: даже при долгом сосредоточении периоды повышенной и пониженной чувствительности чередуются каждые несколько секунд.',s:'Esterman et al., 2013, Journal of Neuroscience'},
+  {id:23,d:'attention',t:'Многозадачность стоит дорого: переключение между задачами снижает скорость и точность, а «одновременное» выполнение обычно означает быстрое чередование.',s:'Monsell, 2003, Trends in Cognitive Sciences'},
+  {id:24,d:'attention',t:'Стресс и тревога сужают внимание: под нагрузкой человек хуже замечает периферийные сигналы, но быстрее реагирует на центральные.',s:'Easterbrook, 1959, Psychological Review'},
+  {id:25,d:'attention',t:'Саккады — быстрые движения глаз — происходят 3–4 раза в секунду при рассматривании сцены, и во время них зрительный вход частично подавляется.',s:'Обзор в Nature Reviews Neuroscience (зрительное подавление при саккадах)'},
+  {id:26,d:'attention',t:'Упражнения на осознанность связаны с улучшением устойчивого внимания, но величина эффекта в метаанализах умеренная и неоднородная.',s:'Verhaeghen, 2021, Mindfulness'},
+  {id:27,d:'attention',t:'Рабочая память удерживает «карты внимания» — мысленные приоритеты, которые направляют отбор информации из сенсорного потока.',s:'Awh et al., 1999, Psychological Science'},
+
+  /* --- ЛОГИКА --- */
+  {id:28,d:'logic',t:'«Предвзятость своей стороны» (my-side bias): логичность аргумента оценивают строже, если его вывод противоречит собственным убеждениям.',s:'Stanovich & West, 2008, Thinking & Reasoning'},
+  {id:29,d:'logic',t:'Даже люди с хорошей логической подготовкой бывают увереннее в силлогизмах, которые подтверждают их взгляды, — вера влияет на оценку валидности.',s:'Evans, Barston & Pollard, 1983, Memory & Cognition'},
+  {id:30,d:'logic',t:'Интуитивная «Система 1» способна выдавать логичные ответы: быстрые суждения не всегда ошибочны, а медленная «Система 2» скорее корректирует их.',s:'Kahneman, 2011, «Думай медленно… решай быстро»'},
+  {id:31,d:'logic',t:'Психологическая задача «Уорсон 2-4-6» показала: люди склонны искать подтверждения гипотезы, а не опровержения — это называют «предвзятостью подтверждения».',s:'Wason, 1960, Quarterly Journal of Experimental Psychology'},
+  {id:32,d:'logic',t:'Задача про выбор карточек (Wason selection task) решается легче, если сформулировать её как социальное правило, а не как абстрактное условие.',s:'Cosmides & Tooby, 1992, «The Adapted Mind»'},
+  {id:33,d:'logic',t:'Абстрактное логическое рассуждение по формальным правилам обычно становится доступным в позднем подростковом возрасте.',s:'Пиаже, стадия формальных операций (1947–1972)'},
+  {id:34,d:'logic',t:'Люди систематически недооценивают базовую частоту событий и переоценивают яркие, легко вспоминаемые примеры — это «эвристика доступности».',s:'Tversky & Kahneman, 1973, Cognitive Psychology'},
+  {id:35,d:'logic',t:'Когнитивная гибкость измеряется задачами на переключение: цена переключения (switch cost) проявляется в замедлении и росте ошибок при смене правила.',s:'Monsell, 2003; Rogers & Monsell, 1995, Journal of Experimental Psychology: General'},
+  {id:36,d:'logic',t:'Тест прокладывания пути (TMT) частично опирается на переключение и гибкость; для взрослых медианное время части B — около 55 секунд.',s:'Tombaugh, 2004, Archives of Clinical Neuropsychology (нормативные данные TMT)'},
+  {id:37,d:'logic',t:'Цена переключения сохраняется даже при достаточном времени на подготовку — значит, смена «установки» требует реальных ресурсов, а не только скорости.',s:'Rogers & Monsell, 1995'},
+  {id:38,d:'logic',t:'Умозаключения о причинности опираются на представление о механизмах: людям легче рассуждать о знакомых системах, чем о формально тех же, но незнакомых.',s:'Ahn et al., 2000, Cognitive Psychology'},
+  {id:39,d:'logic',t:'Математическая тревога снижает рабочую память в момент вычислений: люди с высокой тревогой тратят часть ресурсов на переживания, а не на счёт.',s:'Ashcraft & Kirk, 2001, Journal of Experimental Psychology: General'},
+
+  /* --- ТВОРЧЕСТВО --- */
+  {id:40,d:'creativity',t:'Творчество связано с исполнительной сетью, сетью пассивного режима (DMN) и областями моторной симуляции; разные домены задействуют разные комбинации этих сетей.',s:'Обзор в Annual Review of Psychology (нейронауки творчества, Beaty et al.)'},
+  {id:41,d:'creativity',t:'Тест альтернативных применений (AUT) надёжно активирует «ядерные» творческие сети, но меньше вовлекает процессы детализации, характерные для других творческих задач.',s:'Обзор нейровизуализации дивергентного мышления (AUT)'},
+  {id:42,d:'creativity',t:'Дивергентное мышление (много идей) и конвергентное (единственное верное решение) — разные компоненты творчества; RAT измеряет именно конвергентную составляющую.',s:'Mednick, 1962, Psychological Review'},
+  {id:43,d:'creativity',t:'Тест отдалённых ассоциаций (RAT) предложил Сарнов Медник; он построен на идее, что творческая мысль связывает далёкие друг от друга ассоциативные элементы.',s:'Mednick & Mednick, 1967, «Remote Associates Test»'},
+  {id:44,d:'creativity',t:'Тренировка творческих задач может улучшать выполнение похожих задач, но перенос на другие домены остаётся предметом дискуссий.',s:'Scott, Leritz & Mumford, 2004, Creativity Research Journal'},
+  {id:45,d:'creativity',t:'В тестах Гилфорда оценивают беглость (число идей), гибкость (число категорий) и оригинальность (редкость идеи) — это разные показатели, и они не всегда согласованы.',s:'Guilford, 1967, «The Nature of Human Intelligence»'},
+  {id:46,d:'creativity',t:'Оригинальность идеи определяют статистически — по редкости ответа в выборке; поэтому «оригинальность» без норм всегда относительна.',s:'Torrance, 1974; Guilford, 1967'},
+  {id:47,d:'creativity',t:'Ограничение времени по-разному влияет на дивергентное мышление: короткие лимиты повышают беглость, но могут снижать число редких идей.',s:'Исследования влияния дедлайна на дивергентную продуктивность (обзор)'},
+  {id:48,d:'creativity',t:'Настроение влияет на творческую продуктивность: положительный аффект чаще связан с ростом беглости и гибкости, хотя эффект не универсален.',s:'Baas, De Dreu & Nijstad, 2008, Psychological Bulletin'},
+  {id:49,d:'creativity',t:'Инкубация работает: перерыв в решении задачи, особенно с переключением на другую деятельность, повышает вероятность найти новое решение.',s:'Sio & Ormerod, 2009, Psychological Bulletin'},
+  {id:50,d:'creativity',t:'Задача Дункера со свечой показывает «функциональную фиксированность»: предмет трудно использовать не по привычному назначению.',s:'Duncker, 1945, Psychological Monographs'},
+  {id:51,d:'creativity',t:'Сеть пассивного режима (DMN), впервые описанная Райклом с коллегами, активна в покое и связана с блужданием мысли и спонтанными ассоциациями.',s:'Raichle et al., 2001, PNAS'},
+  {id:52,d:'creativity',t:'Аналогия — мощный инструмент творчества: перенос структуры из знакомой области в новую помогает решать задачи, где прямой путь не виден.',s:'Gentner, 1983, Cognitive Science'},
+
+  /* --- МЕТАКОГНИЦИЯ --- */
+  {id:53,d:'meta',t:'Калибровка уверенности — соответствие субъективной уверенности объективной вероятности правильного ответа: если вы говорите «уверен на 80%», правильными должны быть примерно 80% таких ответов.',s:'Lichtenstein, Fischhoff & Phillips, 1982; Keren, 1991'},
+  {id:54,d:'meta',t:'У новичков устойчиво выражена переоценка своих знаний (эффект Даннинга—Крюгера); точность метакогнитивного мониторинга растёт с опытом, но искажения сохраняются у взрослых.',s:'Kruger & Dunning, 1999, Journal of Personality and Social Psychology'},
+  {id:55,d:'meta',t:'Обратная связь после извлечения информации может улучшать калибровку, а немедленные суждения о только что выученном, наоборот, часто усиливают переоценку.',s:'Исследования калибровки и обратной связи (обзор в Psychonomic Bulletin & Review)'},
+  {id:56,d:'meta',t:'«Чувство знания» (feeling of knowing) — ощущение, что ответ известен, хотя сейчас недоступен; оно предсказывает вероятность успешного извлечения.',s:'Koriat, 1993, Psychological Review'},
+  {id:57,d:'meta',t:'Люди часто путают беглость обработки с лёгкостью запоминания: то, что легко прочитать, кажется и легче запомнить.',s:'Rhodes & Castel, 2008, Psychological Science'},
+  {id:58,d:'meta',t:'Метакогнитивный мониторинг и контроль — две стороны метапознания: первое отслеживает состояние знаний, второе распределяет усилия и время на задачу.',s:'Nelson & Narens, 1990, «Metamemory: A Theoretical Framework»'},
+  {id:59,d:'meta',t:'Понимание собственных искажений (например, предвзятости своей стороны) может повышать точность метакогнитивных суждений.',s:'Исследования метакогнитивной чувствительности к искажениям (обзор)'},
+  {id:60,d:'meta',t:'Планирование времени на задачу опирается на прошлый опыт, но люди склонны недооценивать длительность будущих задач — «ошибка планирования».',s:'Buehler, Griffin & Ross, 1994, Journal of Personality and Social Psychology'},
+  {id:61,d:'meta',t:'Самопроверка с обратной связью — один из немногих приёмов, который устойчиво улучшает точность метакогнитивных суждений.',s:'Исследования тренировки калибровки (обзор)'},
+
+  /* --- ОБЩИЕ О МОЗГЕ --- */
+  {id:62,d:'memory',t:'Мозг взрослого человека потребляет примерно 20% энергии тела при массе около 2% от массы тела.',s:'Attwell & Laughlin, 2001, Journal of Cerebral Blood Flow & Metabolism'},
+  {id:63,d:'attention',t:'Мозг пластичен и во взрослом возрасте: тренировка навыка меняет связи между областями, хотя величина изменений обычно скромная и специфична для задачи.',s:'Draganski et al., 2004, Nature'},
+  {id:64,d:'logic',t:'Скорость простой реакции у взрослых — порядка 200–250 мс; выбор из нескольких вариантов увеличивает время реакции (закон Хика).',s:'Hick, 1952, Quarterly Journal of Experimental Psychology'},
+  {id:65,d:'creativity',t:'Физическая активность связана с улучшением исполнительных функций и настроения; эффект на креативность зависит от типа нагрузки и отсрочки.',s:'Обзоры влияния аэробной нагрузки на когнитивные функции'},
+  {id:66,d:'meta',t:'Сон менее 6 часов в течение нескольких ночей ухудшает внимание и рабочую память; субъективная оценка своего состояния при этом остаётся завышенной.',s:'Van Dongen et al., 2003, Sleep'},
+  {id:67,d:'memory',t:'Гиппокамп критичен для формирования новых эпизодических воспоминаний: при его двустороннем поражении новая информация о событиях почти не запоминается.',s:'Scoville & Milner, 1957, Journal of Neurology, Neurosurgery & Psychiatry'},
+  {id:68,d:'attention',t:'Кофеин временно повышает бодрствование и внимание, но не отменяет накопленный дефицит сна.',s:'Обзоры влияния кофеина на когнитивные функции'},
+  {id:69,d:'logic',t:'Люди решают одну и ту же логическую задачу лучше, если она подана в знакомом контексте, — содержание влияет на рассуждение не меньше формы.',s:'Johnson-Laird, 1983, «Mental Models»'},
+  {id:70,d:'creativity',t:'Дивергентная продуктивность связана с открытостью опыту, но связь умеренная: личность объясняет лишь часть различий в творческих результатах.',s:'Feist, 1998, Personality and Social Psychology Review'}
+];
+
+/* ---------- Достижения (14 штук) ---------- */
+const ACHIEVEMENTS = [
+  {id:'first_step',  icon:'◈', title:'Первый шаг',              desc:'Завершена первая сессия'},
+  {id:'first_ex',    icon:'✦', title:'Первое упражнение дня',   desc:'Выполнено хотя бы одно упражнение'},
+  {id:'streak3',     icon:'△', title:'Три дня подряд',          desc:'Серия из 3 дней'},
+  {id:'streak7',     icon:'✧', title:'Неделя без пропусков',    desc:'Серия из 7 дней'},
+  {id:'streak30',    icon:'✵', title:'Месяц в ритме',           desc:'Серия из 30 дней'},
+  {id:'perfect',     icon:'★', title:'Идеальная сессия',        desc:'Все 4 упражнения ≥ 80%'},
+  {id:'perfect5',    icon:'✷', title:'Пять идеальных',          desc:'5 идеальных сессий'},
+  {id:'nback100',    icon:'◉', title:'100 верных в n-back',     desc:'100 правильных ответов в n-back'},
+  {id:'calib5',      icon:'⊙', title:'Точная калибровка',       desc:'Расхождение уверенности и точности < 5%'},
+  {id:'calib_week',  icon:'◍', title:'Знаю свои границы',       desc:'Среднее расхождение за 7 дней < 10%'},
+  {id:'skip_paid',   icon:'⧗', title:'Пропуск оплачен',         desc:'Пропущенный день закрыт за XP'},
+  {id:'all_domains', icon:'❖', title:'Шесть доменов',           desc:'Затронуты все шесть доменов'},
+  {id:'level10',     icon:'⬢', title:'Уровень 10',              desc:'Достигнут 10-й уровень'},
+  {id:'sessions25',  icon:'⬡', title:'25 сессий',               desc:'Завершено 25 тренировок'},
+  {id:'effort',      icon:'⟡', title:'Рост точности',           desc:'Точность выше прошлой сессии на 10%+'}
+];
+
+/* ---------- Ориентировочные процентили (НЕ диагностика) ----------
+   Источники приблизительные, используются только как грубая
+   ориентировка. Значения — частота «лучше, чем X% сверстников».  */
+const NORMS = {
+  // Аппроксимация по опубликованным средним: n-back ~34–48% правильных
+  nback: [
+    {m:35,p:25},{m:45,p:50},{m:55,p:70},{m:65,p:85},{m:75,p:95}
+  ],
+  // Струп: доля верных и скорость; когорта 18–34
+  stroop: [
+    {m:60,p:20},{m:72,p:40},{m:82,p:60},{m:90,p:80},{m:96,p:95}
+  ],
+  // Task switching — время реакции на переключении (мс), меньше = лучше
+  switch: [
+    {m:250,p:95},{m:400,p:80},{m:600,p:50},{m:800,p:25},{m:1000,p:10}
+  ],
+  // RAT-RUS: доля верных
+  rat: [
+    {m:20,p:20},{m:35,p:40},{m:50,p:60},{m:65,p:80},{m:80,p:95}
+  ],
+  // AUT: беглость (число идей за 60 с) — норм нет, только личный прогресс
+  aut: null
+};
+
+/* ---------- Режимы сессии ---------- */
+const MODES = {
+  short:  {name:'Короткая',    total:900,  per:200, label:'15 мин'},
+  normal: {name:'Стандартная', total:1500, per:340, label:'25 мин'},
+  intense:{name:'Интенсивная', total:2100, per:470, label:'35 мин'}
+};
+
+/* XP и экономика */
+const XP_BASE = 25;          // базово за упражнение
+const XP_PERFECT_SESSION = 100;
+const XP_SKIP_COST = 300;    // 3 идеальные сессии
+const PERFECT_THRESHOLD = 0.8;
+
+/* ============================================================
+   БАНК ЗАДАНИЙ
+   RAT: тройки слов + ответ. Только устойчивые сочетания («X слово»),
+   проверенные вручную — случайная генерация здесь недопустима,
+   так как порождает неоднозначные задачи.
+   Формат: [слово1, слово2, слово3, ответ, доп. варианты через |]
+   ============================================================ */
+
+const RAT_BANK = [
+  /* --- составные понятия: ответ образует сочетание с каждым словом --- */
+  ['гаечный','скрипичный','дверной','ключ',''],
+  ['дверная','шариковая','мебельная','ручка',''],
+  ['часовая','указательная','железнодорожная','стрелка',''],
+  ['отопительная','аккумуляторная','зенитная','батарея',''],
+  ['кафельная','шоколадная','тротуарная','плитка',''],
+  ['родной','острый','иностранный','язык',''],
+  ['деревянный','орудийный','нервный','ствол',''],
+  ['рыболовная','торговая','социальная','сеть','сеть'],
+  ['железнодорожное','холщовое','картинное','полотно',''],
+  ['морская','эстрадная','путеводная','звезда',''],
+  ['фотографическая','тюремная','измерительная','камера',''],
+  ['высокая','фальшивая','дипломатическая','нота',''],
+  ['футбольное','магнитное','пшеничное','поле',''],
+  ['газовая','каменная','дорожная','плита',''],
+  ['навесной','старинный','кодовый','замок',''],
+  ['лыжный','мотоциклетный','легкоатлетический','кросс',''],
+  ['выпускной','осенний','костюмированный','бал',''],
+  ['первый','смелый','гигантский','шаг',''],
+  ['спасательный','часовой','климатический','пояс',''],
+  ['грозовая','шаровая','застёжка','молния',''],
+  ['квартирная','заработная','материнская','плата',''],
+  ['водная','социальная','рабочая','среда',''],
+  ['выставочный','стрелковый','испытательный','стенд',''],
+  ['голубой','сенсорный','защитный','экран',''],
+  ['геометрическая','шахматная','политическая','фигура',''],
+  ['учебный','пятилетний','передний','план',''],
+  ['воздушный','людской','транспортный','поток',''],
+  ['жилищный','пенсионный','уставный','фонд',''],
+  ['бетонный','системный','почтовый','блок',''],
+  ['денежный','грузовой','словесный','оборот',''],
+  ['высший','электрический','спортивный','разряд',''],
+  ['мобильная','обратная','железнодорожная','связь',''],
+  ['поездной','химический','личный','состав',''],
+  ['переменный','постоянный','индукционный','ток',''],
+  ['солнечный','лазерный','световой','луч',''],
+  ['верхний','озоновый','культурный','слой',''],
+  ['кадровый','государственный','золотовалютный','резерв',''],
+  ['жизненный','научный','личный','опыт',''],
+  ['почётный','семейный','полярный','круг',''],
+  ['семейный','пожарный','культурный','очаг',''],
+  ['музыкальный','исторический','радиационный','фон',''],
+  ['сердечный','циркадный','музыкальный','ритм',''],
+  ['материальная','туристическая','военная','база',''],
+  ['электрический','боевой','ядерный','заряд',''],
+  ['почтовый','генетический','уголовный','код',''],
+  ['сберегательный','кровяной','центральный','банк',''],
+  ['государственный','домашний','цифровой','архив',''],
+  ['государственный','торговый','судовой','реестр',''],
+  ['государственный','двойной','золотой','стандарт',''],
+  ['федеральный','семейный','дефицитный','бюджет',''],
+  ['частный','государственный','газовый','сектор',''],
+  ['средний','высший','первый','класс',''],
+  ['высокий','дипломатический','шахматный','ранг',''],
+  ['воинский','школьный','церковный','устав',''],
+  ['деловой','речевой','придворный','этикет',''],
+  ['литературный','музыкальный','разговорный','жанр',''],
+  ['детективный','сказочный','любовный','сюжет',''],
+  ['личный','музыкальный','корыстный','мотив',''],
+  ['художественный','жизненный','женский','образ',''],
+  ['спортивный','деловой','архитектурный','стиль',''],
+  ['мягкий','официальный','музыкальный','тон',''],
+  ['рекламная','тактическая','дыхательная','пауза',''],
+  ['театральная','политическая','эстрадная','сцена',''],
+  ['главная','социальная','эпизодическая','роль',''],
+  ['торжественный','нормативный','первый','акт',''],
+  ['кленовый','бумажный','лавровый','лист',''],
+  ['громкий','внутренний','пропащий','голос',''],
+  ['кирпичный','жилой','доходный','дом',''],
+  ['поясной','кожаный','солдатский','ремень',''],
+  ['ледяная','каменная','песчаная','глыба',''],
+  ['зернистая','паюсная','красная','икра',''],
+  ['солнечная','энергетическая','политическая','система',''],
+  ['снежная','каменная','пирамидальная','гора',''],
+  ['полярная','ночная','звёздная','карта',''],
+  ['детский','взрослый','семейный','альбом',''],
+  ['речной','песчаный','галечный','берег',''],
+  ['белый','чёрный','дубовый','гриб',''],
+  ['высокий','низкий','портовый','кран',''],
+  ['печатная','машинная','газетная','строка',''],
+  ['восковая','холодная','литьевая','форма',''],
+  ['звонкая','медная','разменная','монета',''],
+
+  /* --- «прилагательное + общее существительное» (проверенные) --- */
+  ['крепкий','зелёный','чёрный','чай',''],
+  ['золотой','серебряный','обручальный','кольцо',''],
+  ['стеклянный','гранёный','пластиковый','стакан',''],
+  ['обеденный','письменный','журнальный','стол',''],
+  ['снежный','песчаный','необитаемый','остров',''],
+  ['кислый','свежий','зелёный','яблоко',''],
+  ['каменный','панельный','деревянный','дом','здание'],
+  ['зубная','электрическая','механическая','щётка','щетка'],
+  ['железная','шоссейная','просёлочная','дорога',''],
+  ['морская','питьевая','кипячёная','вода',''],
+  ['книжная','верхняя','угловая','полка',''],
+  ['солёный','свежий','малосольный','огурец',''],
+  ['горячий','сладкий','растворимый','кофе',''],
+  ['белый','чёрный','молочный','шоколад',''],
+  ['кожаный','школьный','спортивный','рюкзак','ранец'],
+  ['настольная','настенная','уличная','лампа','светильник'],
+  ['звёздное','ночное','южное','небо',''],
+  ['песчаный','морской','дикий','пляж',''],
+  ['густой','липовый','цветочный','мёд','мед'],
+  ['фруктовый','томатный','яблочный','сок',''],
+  ['шоколадный','ванильный','бисквитный','торт',''],
+  ['зимняя','резиновая','кожаная','обувь',''],
+  ['бумажный','носовой','мокрый','платок',''],
+  ['городской','междугородний','мобильный','телефон',''],
+  ['электрический','заварочный','фарфоровый','чайник',''],
+  ['каменный','деревянный','висячий','мост',''],
+  ['водяной','паровой','электрический','двигатель','мотор'],
+  ['пожарная','лестничная','винтовая','лестница',''],
+  ['почтовый','домашний','юридический','адрес',''],
+  ['вкусный','сладкий','ягодный','пирог',''],
+  ['летний','детский','спортивный','лагерь',''],
+  ['зубной','семейный','военный','врач','доктор'],
+  ['народная','классическая','современная','музыка',''],
+  ['книжный','обувной','хозяйственный','магазин',''],
+  ['летние','зимние','школьные','каникулы',''],
+  ['весенний','горный','талый','снег',''],
+  ['красная','чёрная','сладкая','смородина',''],
+  ['свежий','морозный','влажный','воздух',''],
+  ['театральный','школьный','танцевальный','кружок','студия'],
+  ['золотая','серебряная','бронзовая','медаль',''],
+  ['каменная','кирпичная','бетонная','стена',''],
+  ['горный','песчаный','каменистый','склон',''],
+  ['высокая','низкая','средняя','оценка',''],
+  ['лёгкая','тяжёлая','спортивная','атлетика',''],
+  ['лунный','звёздный','солнечный','свет',''],
+  ['тихий','громкий','задорный','смех',''],
+  ['детская','спальная','гостиная','комната',''],
+  ['короткий','длинный','верный','путь','дорога'],
+  ['жжёная','сливочная','солёная','карамель',''],
+  ['круглый','обеденный','разделочный','стол',''],
+  ['летний','зимний','осенний','сезон',''],
+  ['чистый','грязный','почтовый','ящик',''],
+  ['медный','стальной','разорванный','провод',''],
+  ['ночной','утренний','свежий','ветер','бриз'],
+  ['морской','сахарный','речной','песок',''],
+  ['синий','белый','чистый','экран',''],
+  ['мокрый','скользкий','каменный','пол',''],
+  ['городская','заводская','торговая','площадь',''],
+  ['кредитная','дисконтная','банковская','карта',''],
+  ['медвежий','заповедный','тёмный','лес',''],
+  ['русская','сибирская','белая','берёза','береза'],
+  ['острый','сладкий','томатный','соус',''],
+  ['тёмная','светлая','звёздная','ночь',''],
+  ['зелёная','густая','высокая','трава',''],
+  ['тёплый','шерстяной','вязаный','свитер',''],
+  ['новый','старый','дорожный','чемодан',''],
+  ['городской','загородный','летний','дом','дача'],
+  ['детский','полевой','цветочный','букет',''],
+  ['письменный','разговорный','иностранный','язык',''],
+  ['музыкальная','художественная','спортивная','школа','студия'],
+  ['круглая','пятая','опорная','точка',''],
+  ['горячий','холодный','свежий','душ',''],
+  ['долгожданная','короткая','трудовая','неделя',''],
+  ['яркий','сладкий','лёгкий','вкус',''],
+  ['высокий','низкий','чердачный','этаж',''],
+  ['тёплая','зимняя','кожаная','куртка',''],
+  ['налоговый','финансовый','торговый','инспектор',''],
+  ['верхняя','нижняя','боковая','полка',''],
+  ['шумный','спокойный','рыбный','рынок','базар'],
+  ['короткая','длинная','зимняя','дорога',''],
+  ['серебристая','быстрая','горная','река',''],
+  ['крупный','мелкий','морской','песок',''],
+  ['старинный','всемирный','исторический','музей',''],
+  ['жёлтый','красный','осенний','лист','листок'],
+  ['береговая','морская','защитная','полоса',''],
+  ['густая','жидкая','зелёная','краска',''],
+  ['прямая','кривая','числовая','линия',''],
+  ['низкая','высокая','звёздная','широта',''],
+  ['утренняя','вечерняя','долгая','прогулка',''],
+  ['солнечный','ветреный','пасмурный','день',''],
+  ['летний','осенний','кратковременный','отпуск',''],
+  ['новогодняя','пушистая','зелёная','ёлка','елка'],
+  ['богатый','бедный','растительный','мир',''],
+  ['громкий','звонкий','детский','голос',''],
+  ['стальная','острая','швейная','игла',''],
+  ['холодная','тёплая','проточная','вода',''],
+  ['полевая','морская','лесная','птица',''],
+  ['золотая','медная','разменная','монета',''],
+  ['полная','пустая','новая','книга',''],
+  ['жаркое','морозное','весеннее','утро',''],
+  ['шумная','тихая','столичная','улица',''],
+  ['глубокий','мелкий','горный','овраг',''],
+  ['ледяной','солнечный','морской','бриз',''],
+  ['красная','белая','колючая','роза',''],
+  ['сильный','ледяной','попутный','ветер',''],
+  ['шёлковый','цветной','атласный','бант',''],
+  ['широкий','узкий','кожаный','пояс',''],
+  ['старый','верный','лучший','друг',''],
+  ['твёрдый','острый','швейцарский','сыр',''],
+  ['морская','полевая','круговая','карта',''],
+  ['шумный','звонкий','далёкий','ручей',''],
+  ['разноцветный','воздушный','бумажный','шар',''],
+  ['высокая','низкая','каменная','стена',''],
+  ['чёрная','белая','быстрая','машина',''],
+  ['тёплая','летняя','звёздная','ночь',''],
+  ['новый','старый','торговый','центр',''],
+  ['сладкий','кислый','ягодный','десерт',''],
+  ['медленный','быстрый','горный','ручей',''],
+  ['солёное','глубокое','пресное','озеро',''],
+  ['узкая','широкая','горная','тропа','дорожка'],
+  ['душистая','сладкая','спелая','ягода',''],
+  ['чистый','мокрый','морской','ветер',''],
+  ['глухая','деревенская','полярная','ночь',''],
+  ['письменный','электронный','рабочий','стол',''],
+  ['светлая','тёмная','уютная','комната',''],
+  ['громкий','резкий','предупредительный','звук','сигнал'],
+  ['грибной','проливной','слепой','дождь',''],
+  ['долгожданный','короткий','летний','отдых',''],
+  ['полевой','садовый','белый','мак','цветок'],
+  ['жёлтая','спелая','сладкая','дыня',''],
+  ['зелёная','тонкая','упругая','ветка',''],
+  ['широкий','узкий','горный','перевал',''],
+  ['деревянная','штыковая','совковая','лопата',''],
+  ['глиняная','фарфоровая','пивная','кружка',''],
+  ['стальное','перочинное','кухонное','лезвие',''],
+  ['высокий','низкий','дощатый','забор',''],
+  ['жареный','варёный','фаршированный','перец',''],
+  ['летняя','вечерняя','средняя','школа',''],
+  ['домашний','полевой','больничный','режим',''],
+  ['горный','морской','сухой','климат',''],
+  ['устный','письменный','годовой','отчёт','отчет'],
+  ['старая','новая','детская','площадка','']
+];
+
+/* ---------- AUT: предметы для вербального варианта ----------
+   rare — «банк редких ответов» для оценки оригинальности.       */
+const AUT_OBJECTS = [
+  { o: 'кирпич', rare: { 'подставка для книг': ['подставка', 'держатель', 'упор'], 'пресс для бумаг': ['пресс', 'груз', 'гнёт'], 'грелка': ['грелка', 'обогрев', 'тепло'], 'украшение': ['декор', 'украшение', 'орнамент'], 'точило': ['точило', 'заточка', 'шлифовка'], 'фишка для игры': ['фишка', 'домино', 'шашка'] } },
+  { o: 'стакан', rare: { 'форма для печенья': ['печенье', 'вырезать', 'форма'], 'подсвечник': ['подсвечник', 'свеча'], 'лейка': ['лейка', 'полив'], 'мера объёма': ['мера', 'черпак', 'дозировать'], 'музыкальный инструмент': ['звук', 'инструмент', 'стучать'], 'террариум': ['террариум', 'аквариум', 'рыбка'] } },
+  { o: 'верёвка', rare: { 'страховка': ['страховка', 'альпинизм', 'закрепить'], 'сушка белья': ['бельё', 'сушить', 'вешалка'], 'перегородка': ['штор', 'занавес', 'перегородка'], 'поводок': ['поводок', 'собака', 'выгул'], 'ограждение': ['ограждение', 'маркер', 'периметр'], 'разметка': ['мерить', 'разметка', 'уровень'] } },
+  { o: 'газета', rare: { 'подстилка': ['подстилка', 'коврик', 'чистка'], 'упаковка': ['обернуть', 'упаковка', 'завернуть'], 'розжиг': ['розжиг', 'костёр', 'огонь'], 'папье-маше': ['папье', 'маше', 'поделка'], 'фильтр': ['фильтр', 'процедить'], 'шляпа': ['шляпа', 'панама', 'головной убор'] } },
+  { o: 'ложка', rare: { 'отвёртка': ['отвёртка', 'винт', 'закрутить'], 'весы': ['весы', 'баланс', 'взвесить'], 'держатель': ['подставка', 'держатель'], 'ритм': ['музыка', 'ритм', 'стучать'], 'форма для льда': ['лёд', 'заморозить'], 'копалка': ['копать', 'сажать', 'земля'] } },
+  { o: 'книга', rare: { 'подставка для монитора': ['подставка', 'монитор', 'уровень'], 'пресс': ['пресс', 'груз', 'гнёт'], 'укрытие': ['закрыть', 'укрытие'], 'веер': ['веер', 'обмахивать'], 'подпорка': ['подпорка', 'клин', 'щель'], 'подиум': ['подиум', 'высота'] } },
+  { o: 'пластиковая бутылка', rare: { 'ловушка для насекомых': ['ловушка', 'муха', 'оса'], 'капельный полив': ['полив', 'капельный', 'ростки'], 'кормушка': ['кормушка', 'птицы'], 'ракетка': ['игра', 'ракетка', 'теннис'], 'поплавок': ['поплавок', 'рыбалка'], 'органайзер': ['хранить', 'карандаш', 'органайзер'] } },
+  { o: 'карандаш', rare: { 'зубочистка': ['зубочистка', 'еда'], 'палочка для барабана': ['музыка', 'ритм', 'барабан'], 'ось': ['ось', 'крепление', 'шпилька'], 'масштаб': ['измерить', 'масштаб'], 'зажим': ['зажим', 'клипса', 'закрепить'], 'шарнир': ['втулка', 'шарнир'] } },
+  { o: 'кастрюля', rare: { 'барабан': ['барабан', 'звук', 'шум'], 'кормушка': ['птицы', 'кормушка'], 'форма для кулича': ['форма', 'песочница', 'кулич'], 'охлаждение': ['лёд', 'охладить'], 'хранилище': ['хранить', 'коробка'], 'шлем': ['шлем', 'голова'] } },
+  { o: 'зонт', rare: { 'щит': ['щит', 'защита'], 'корзина': ['сумка', 'собрать'], 'светильник': ['лампа', 'свет'], 'тент': ['тент', 'навес'], 'эспандер': ['упражнение', 'растяжка'], 'сушилка': ['сушить', 'бельё'] } },
+  { o: 'подушка', rare: { 'шина': ['шина', 'фиксация', 'повязка'], 'теплоизоляция': ['тепло', 'изоляция'], 'глушитель звука': ['звук', 'глушить'], 'мяч': ['игра', 'бросок'], 'груз': ['груз', 'пресс'], 'защита колена': ['защита', 'колено'] } },
+  { o: 'носки', rare: { 'прихватка': ['прихватка', 'горячее'], 'мешочек для мелочей': ['мешочек', 'хранение'], 'фильтр': ['фильтр', 'процедить'], 'маска для лица': ['маска', 'лицо'], 'чехол': ['чехол', 'защита'], 'игрушка': ['игрушка', 'мяч'] } },
+  { o: 'ножницы', rare: { 'открывалка': ['открыть', 'бутылка'], 'зажим': ['зажим', 'прищепка'], 'резак для трав': ['трава', 'резать'], 'шаблон': ['шаблон', 'обвести'], 'груз': ['груз', 'пресс'] } },
+  { o: 'кружка', rare: { 'мерный стакан': ['мерить', 'объём'], 'подсвечник': ['свеча', 'подсвечник'], 'горшок': ['горшок', 'растение'], 'держатель кистей': ['кисть', 'держатель'], 'игра': ['игра', 'кегли'] } }
+];
+
+/* ---------- AUT: визуальные стимулы ----------
+   Для каждого — список «очевидных» ассоциаций: идеи вне его
+   считаются более редкими (грубая, но честная эвристика).      */
+const AUT_SHAPES = [
+  { id: 'circle', name: 'круг', rnd: ['колесо', 'солнце', 'тарелка', 'монета', 'луна', 'мяч', 'ноль', 'лупа', 'пузырь', 'знак'] },
+  { id: 'square', name: 'квадрат', rnd: ['окно', 'экран', 'плитка', 'поле', 'ящик', 'кадр', 'кубик', 'стикер', 'рамка', 'значок'] },
+  { id: 'triangle', name: 'треугольник', rnd: ['крыша', 'гора', 'парус', 'стрелка', 'сыр', 'пирамида', 'крыло', 'знак', 'курсор', 'ёлка'] },
+  { id: 'line', name: 'наклонная линия', rnd: ['горка', 'луч', 'карандаш', 'шов', 'дождь', 'молния', 'склон', 'трасса'] },
+  { id: 'wave', name: 'волна', rnd: ['река', 'змея', 'флаг', 'дюна', 'лента', 'дорожка', 'звук', 'дым'] },
+  { id: 'spiral', name: 'спираль', rnd: ['раковина', 'улитка', 'пружина', 'водоворот', 'туманность', 'карусель'] }
+];
+
+/* ---------- Буквы и слова для n-back ---------- */
+const NB_LETTERS = 'Б В Г Д Ж З К Л М Н П Р С Т Ф Х Ц Ч Ш'.split(' ');
+const NB_WORDS = ('сосна ветер камень река облако мост огонь трава металл песок зима ' +
+  'тропа стекло корень берег волна ключ парус глина свеча якорь крыло полынь ' +
+  'янтарь ручей ладонь топор ковёр плёс гром шёлк купол роза мёд ' +
+  'зерно туман пещера лестница капля шум гребень сосед дымка весть').split(/\s+/);
+
+/* ---------- Струп: цвета ---------- */
+const STROOP_COLORS = [
+  { name: 'красный', hex: '#f87171' },
+  { name: 'зелёный', hex: '#4ade80' },
+  { name: 'синий', hex: '#60a5fa' },
+  { name: 'жёлтый', hex: '#facc15' },
+  { name: 'фиолетовый', hex: '#c084fc' }
+];
+
+/* ---------- Банк слов (200+, для генерации и подсказок) ---------- */
+const WORD_BANK = ('молоко хлеб дорога ветер камень окно письмо вечер вокзал ' +
+  'солнце луна звезда облако дождь гроза молния радуга туман мороз ' +
+  'ключ замок дверь стена крыша лестница комната кухня балкон подвал ' +
+  'река озеро море океан берег волна песок галька остров мыс пролив ' +
+  'лес поле луг роща тропа холм гора вершина склон ущелье равнина ' +
+  'город улица площадь мост вокзал метро трамвай автобус троллейбус ' +
+  'дерево куст цветок трава лист корень ветка кора шишка жёлудь пень ' +
+  'птица зверь рыба змея жук бабочка пчела муравей паук ёж лось ' +
+  'кот собака лошадь корова овца коза лиса волк медведь заяц белка ' +
+  'стол стул шкаф полка диван кровать лампа ковёр зеркало часы тумба ' +
+  'чашка ложка вилка нож тарелка кастрюля чайник стакан бутылка кувшин ' +
+  'книга тетрадь ручка карандаш бумага конверт марка линейка ластик скрепка ' +
+  'музыка песня голос скрипка пианино гитара барабан труба флейта ' +
+  'картина рисунок краска кисть холст рамка скульптура музей театр ' +
+  'время минута час сутки неделя месяц год век эпоха мгновение ' +
+  'утро день вечер ночь рассвет закат полночь полдень сумерки ' +
+  'радость грусть тревога спокойствие интерес удивление надежда стыд ' +
+  'память внимание логика мысль идея слово знак образ смысл вопрос ' +
+  'огонь вода земля воздух металл стекло глина ткань дерево пластик ' +
+  'север юг запад восток граница карта маршрут компас горизонт ' +
+  'зима весна лето осень январь июнь сентябрь декабрь февраль ' +
+  'врач учитель инженер повар шофёр пилот строитель художник актёр ' +
+  'велосипед самокат лодка парус корабль поезд самолёт вертолёт ' +
+  'молоток пила рубанок отвёртка гвоздь винт шуруп гайка сверло ' +
+  'снег лёд иней изморозь слякоть оттепель стужа вьюга метель ' +
+  'смех плач шёпот крик тишина гул звон скрип шорох ' +
+  'мешок корзина ящик ведро бочка банка фляга пакет свёрток ' +
+  'лента верёвка нить цепь канат провод шнур ремень пояс ' +
+  'число буква символ звук цвет форма линия угол круг квадрат ' +
+  'берег причал пирс маяк мельница колодец фонтан беседка веранда ' +
+  'пшеница рожь овёс ячмень гречка рис просо кукуруза горох фасоль ' +
+  'январь апрель июль октябрь ноябрь март август май ' +
+  'йод бинт шприц таблетка рецепт диагноз осмотр ' +
+  'шапка шарф перчатки варежки пальто куртка плащ свитер рубашка ' +
+  'ботинки сапоги кроссовки туфли сандалии тапочки галоши ' +
+  'завтрак обед ужин полдник перекус десерт гарнир суп салат').split(/\s+/);
+
+/* ---------- Числовые последовательности (ручные, с уровнями) ---------- */
+const SEQ_BANK = [
+  { lvl: 1, seq: [2, 4, 6, 8], ans: 10, hint: 'прибавляем 2' },
+  { lvl: 1, seq: [1, 3, 5, 7], ans: 9, hint: 'нечётные числа' },
+  { lvl: 1, seq: [5, 10, 15, 20], ans: 25, hint: 'прибавляем 5' },
+  { lvl: 1, seq: [100, 90, 80, 70], ans: 60, hint: 'вычитаем 10' },
+  { lvl: 2, seq: [3, 6, 12, 24], ans: 48, hint: 'умножаем на 2' },
+  { lvl: 2, seq: [1, 4, 9, 16], ans: 25, hint: 'квадраты чисел' },
+  { lvl: 2, seq: [64, 32, 16, 8], ans: 4, hint: 'делим на 2' },
+  { lvl: 2, seq: [2, 4, 8, 16], ans: 32, hint: 'умножаем на 2' },
+  { lvl: 3, seq: [2, 3, 5, 8, 12], ans: 17, hint: 'прибавка растёт: +1, +2, +3, +4, +5' },
+  { lvl: 3, seq: [1, 1, 2, 3, 5], ans: 8, hint: 'сумма двух предыдущих' },
+  { lvl: 3, seq: [7, 14, 28, 56], ans: 112, hint: 'умножаем на 2' },
+  { lvl: 3, seq: [50, 45, 40, 35], ans: 30, hint: 'вычитаем 5' },
+  { lvl: 4, seq: [2, 6, 12, 20, 30], ans: 42, hint: 'n × (n + 1)' },
+  { lvl: 4, seq: [1, 4, 2, 5, 3, 6], ans: 4, hint: '+3, −2, +3, −2' },
+  { lvl: 4, seq: [3, 7, 15, 31], ans: 63, hint: '×2 и +1' },
+  { lvl: 4, seq: [11, 22, 33, 44], ans: 55, hint: 'прибавляем 11' },
+  { lvl: 5, seq: [2, 5, 11, 23], ans: 47, hint: '×2 и +1' },
+  { lvl: 5, seq: [1, 8, 27, 64], ans: 125, hint: 'кубы чисел' },
+  { lvl: 5, seq: [10, 11, 9, 12, 8], ans: 13, hint: '+1, −2, +3, −4, +5' },
+  { lvl: 5, seq: [121, 110, 99, 88], ans: 77, hint: 'вычитаем 11' },
+  { lvl: 6, seq: [1, 2, 6, 24, 120], ans: 720, hint: 'факториалы' },
+  { lvl: 6, seq: [1, 3, 9, 27, 81], ans: 243, hint: 'степени тройки' },
+  { lvl: 6, seq: [4, 9, 19, 39], ans: 79, hint: '×2 и +1' },
+  { lvl: 7, seq: [2, 3, 5, 7, 11, 13], ans: 17, hint: 'простые числа' },
+  { lvl: 7, seq: [1, 2, 4, 7, 11, 16], ans: 22, hint: '+1, +2, +3, +4, +5, +6' },
+  { lvl: 7, seq: [81, 27, 9, 3], ans: 1, hint: 'делим на 3' }
+];
+
+/* ============================================================
+   ЯДРО: состояние, хранилище, утилиты, навигация
+   ============================================================ */
+
+const STORAGE_KEY = 'brain_trainer_v1';
+const APP_VERSION = '1.0.0';
+
+/* ---------- утилиты ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = rnd(i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sum = a => a.reduce((x, y) => x + y, 0);
+const avg = a => a.length ? sum(a) / a.length : 0;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad2 = n => String(n).padStart(2, '0');
+
+/* Локальная дата в формате YYYY-MM-DD (не UTC, чтобы «день» совпадал с календарём) */
+function dateKey(d) {
+  d = d || new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function dayDiff(a, b) {
+  const A = new Date(a + 'T00:00:00'), B = new Date(b + 'T00:00:00');
+  return Math.round((B - A) / 86400000);
+}
+function addDays(key, n) {
+  const d = new Date(key + 'T00:00:00'); d.setDate(d.getDate() + n); return dateKey(d);
+}
+function fmtDate(key) {
+  const d = new Date(key + 'T00:00:00');
+  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+}
+function fmtShort(key) {
+  const d = new Date(key + 'T00:00:00');
+  return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+}
+function fmtDur(sec) {
+  sec = Math.max(0, Math.round(sec));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + pad2(s);
+}
+function plural(n, one, few, many) {
+  const m = Math.abs(n) % 100, k = m % 10;
+  if (m > 10 && m < 20) return many;
+  if (k > 1 && k < 5) return few;
+  if (k === 1) return one;
+  return many;
+}
+
+/* ---------- звук и вибрация ---------- */
+let audioCtx = null;
+function beep(type) {
+  const S = state.settings;
+  if (!S.sound) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    const f = type === 'ok' ? 660 : type === 'no' ? 200 : type === 'win' ? 880 : 520;
+    o.type = type === 'no' ? 'triangle' : 'sine';
+    o.frequency.setValueAtTime(f, t);
+    if (type === 'ok') o.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.09);
+    if (type === 'win') o.frequency.exponentialRampToValueAtTime(f * 1.9, t + 0.28);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.075, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (type === 'win' ? 0.34 : 0.13));
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + 0.4);
+  } catch (e) { /* звук не критичен */ }
+}
+function haptic(p) {
+  if (!state.settings.haptics) return;
+  if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) { } }
+}
+
+/* ---------- тосты и модальные окна ---------- */
+function toast(msg, ms) {
+  const host = $('#toasts');
+  const d = document.createElement('div');
+  d.className = 'toast';
+  d.textContent = msg;
+  host.appendChild(d);
+  setTimeout(() => { d.style.opacity = '0'; d.style.transition = 'opacity .3s'; setTimeout(() => d.remove(), 320); }, ms || 2400);
+}
+function openModal(html, opts) {
+  const ov = $('#overlay');
+  ov.innerHTML = '<div class="modal-back"><div class="modal" role="dialog" aria-modal="true">' + html + '</div></div>';
+  const back = $('.modal-back', ov);
+  const close = () => { ov.innerHTML = ''; if (opts && opts.onClose) opts.onClose(); };
+  back.addEventListener('click', e => { if (e.target === back && !(opts && opts.locked)) close(); });
+  $$('[data-close]', ov).forEach(b => b.addEventListener('click', close));
+  return close;
+}
+
+/* ---------- состояние ---------- */
+function defaultState() {
+  return {
+    version: 1,
+    created: new Date().toISOString(),
+    settings: {
+      mode: 'normal',        // short | normal | intense
+      sound: true,
+      haptics: true,
+      theme: 'dark',
+      fontSize: 2,           // 1..3
+      noTimer: false,
+      age: '18-25',
+      hints: true,
+      showFacts: true,
+      warmup: false,
+      freeze: false,         // заморозка уровней
+      level: { mem: 2, logic: 2, creat: 2, rat: 2 }
+    },
+    xp: 0,       // доступно для траты (только пропуск дня)
+    xpTotal: 0,  // всего заработано (для уровня)
+    streak: { count: 0, lastDate: null, best: 0 },
+    sessions: [],   // история сессий
+    days: {},       // { 'YYYY-MM-DD': {sessions:1, note:true, paid:false, xp:100} }
+    factsSeen: {},  // id -> dateISO показа
+    lastFact: null, // id последнего показанного
+    todayFact: null,
+    ach: {},        // id -> dateISO
+    diary: [],      // {id, date, text, updated}
+    recent: [],     // последние 50 ID задач
+    draft: null,    // черновик прерванной сессии
+    counters: { nbackCorrect: 0, sessions: 0, perfect: 0, domains: {} }
+  };
+}
+let state = defaultState();
+let storageOK = true;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const o = JSON.parse(raw);
+    if (!o || typeof o !== 'object') return false;
+    state = deepMerge(defaultState(), o);
+    return true;
+  } catch (e) {
+    console.warn('Не удалось прочитать состояние', e);
+    storageOK = false;
+    return false;
+  }
+}
+function deepMerge(base, over) {
+  const out = Array.isArray(base) ? base.slice() : Object.assign({}, base);
+  for (const k in over) {
+    if (!Object.prototype.hasOwnProperty.call(over, k)) continue;
+    const v = over[k];
+    if (v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) {
+      out[k] = deepMerge(base[k], v);
+    } else out[k] = v;
+  }
+  return out;
+}
+let saveTimer = null;
+function save(immediate) {
+  if (!storageOK) return false;
+  const doSave = () => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
+    } catch (e) {
+      storageOK = false;
+      const quota = e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014);
+      toast(quota
+        ? 'Хранилище заполнено. Экспортируйте данные и очистите старые записи.'
+        : 'Не удалось сохранить данные: хранилище недоступно.', 6000);
+      return false;
+    }
+  };
+  if (immediate) { clearTimeout(saveTimer); return doSave(); }
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(doSave, 220);
+  return true;
+}
+
+/* ---------- XP и уровни ---------- */
+/* Порог уровня растёт нелинейно: L(n) = 60*n^1.55 (накопленный XP) */
+function xpForLevel(n) { return Math.round(60 * Math.pow(n, 1.55)); }
+function levelInfo(xpTotal) {
+  let lvl = 1;
+  while (lvl < 100 && xpTotal >= xpForLevel(lvl)) lvl++;
+  const cur = xpForLevel(lvl), prev = lvl > 1 ? xpForLevel(lvl - 1) : 0;
+  const into = xpTotal - prev, need = Math.max(1, cur - prev);
+  return { level: lvl, into, need, pct: clamp(into / need * 100, 0, 100), next: cur };
+}
+
+/* ---------- адаптивность ---------- */
+function adaptLevel(kind, acc) {
+  if (state.settings.freeze) return null;
+  const cur = state.settings.level[kind] || 1;
+  let next = cur;
+  if (acc >= 0.8) next = Math.min(10, cur + 1);
+  else if (acc < 0.5) next = Math.max(1, cur - 1);
+  if (next !== cur) { state.settings.level[kind] = next; save(); return { from: cur, to: next }; }
+  return null;
+}
+
+/* ---------- календарь активности ---------- */
+function isRestDay(dateK) {
+  // 7-й день недели (воскресенье) — день отдыха
+  return new Date(dateK + 'T00:00:00').getDay() === 0;
+}
+function trainedOn(dateK) {
+  const d = state.days[dateK];
+  return !!(d && d.sessions > 0);
+}
+function recomputeStreak() {
+  // Считаем серию: дни занятий, день отдыха не разрывает серию,
+  // пропущенный учебный день разрывает (если не оплачен XP).
+  const today = dateKey();
+  let count = 0, cursor = today;
+  // если сегодня ещё не занимались — начинаем со вчера
+  if (!trainedOn(today) && !isRestDay(today)) cursor = addDays(today, -1);
+  for (let i = 0; i < 400; i++) {
+    const k = cursor;
+    if (trainedOn(k)) { count++; cursor = addDays(cursor, -1); continue; }
+    if (isRestDay(k)) { cursor = addDays(cursor, -1); continue; }
+    const d = state.days[k];
+    if (d && d.paid) { cursor = addDays(cursor, -1); continue; }
+    break;
+  }
+  state.streak.count = count;
+  state.streak.best = Math.max(state.streak.best || 0, count);
+  return count;
+}
+
+/* ---------- достижения ---------- */
+function unlock(id) {
+  if (state.ach[id]) return false;
+  const a = ACHIEVEMENTS.find(x => x.id === id);
+  if (!a) return false;
+  state.ach[id] = new Date().toISOString();
+  save(true);
+  toast('Достижение: ' + a.title, 3200);
+  beep('win');
+  return true;
+}
+function checkAchievements(ctx) {
+  const c = state.counters;
+  if (c.sessions >= 1) unlock('first_step');
+  if (state.sessions.length >= 25) unlock('sessions25');
+  if (state.streak.count >= 3) unlock('streak3');
+  if (state.streak.count >= 7) unlock('streak7');
+  if (state.streak.count >= 30) unlock('streak30');
+  if (c.perfect >= 1) unlock('perfect');
+  if (c.perfect >= 5) unlock('perfect5');
+  if (c.nbackCorrect >= 100) unlock('nback100');
+  if (levelInfo(state.xpTotal).level >= 10) unlock('level10');
+  if (Object.keys(c.domains || {}).length >= 6) unlock('all_domains');
+  if (ctx && ctx.exerciseDone) unlock('first_ex');
+  if (ctx && ctx.paidSkip) unlock('skip_paid');
+  if (ctx && ctx.calib != null && ctx.calib !== undefined) {
+    if (Math.abs(ctx.calib) < 5) unlock('calib5');
+  }
+  const last7 = state.sessions.filter(s => dayDiff(s.date, dateKey()) <= 6 && s.calibration != null);
+  if (last7.length >= 3) {
+    const m = avg(last7.map(s => Math.abs(s.calibration)));
+    if (m < 10) unlock('calib_week');
+  }
+}
+
+/* ---------- выбор задач без недавних повторов ---------- */
+function markRecent(id) {
+  state.recent.unshift(id);
+  state.recent = state.recent.slice(0, 50);
+}
+function isRecent(id) { return state.recent.indexOf(id) !== -1; }
+function pickFresh(list, idFn) {
+  const fresh = list.filter(x => !isRecent(idFn(x)));
+  const pool = fresh.length ? fresh : list;
+  return pick(pool);
+}
+
+/* ---------- факт дня ---------- */
+function pickFact(domain) {
+  const now = Date.now();
+  const DAY = 86400000;
+  const fresh = FACTS.filter(f => {
+    if (domain && f.d !== domain) return false;
+    const seen = state.factsSeen[f.id];
+    return !seen || (now - new Date(seen).getTime()) > 30 * DAY;
+  });
+  let pool = fresh;
+  if (!pool.length) {
+    // банк исчерпан: берём самый давний по домену (или вообще)
+    const scope = domain ? FACTS.filter(f => f.d === domain) : FACTS;
+    scope.sort((a, b) => {
+      const ta = state.factsSeen[a.id] ? new Date(state.factsSeen[a.id]).getTime() : 0;
+      const tb = state.factsSeen[b.id] ? new Date(state.factsSeen[b.id]).getTime() : 0;
+      return ta - tb;
+    });
+    pool = [scope[0]];
+  }
+  const f = pick(pool);
+  state.factsSeen[f.id] = new Date().toISOString();
+  state.lastFact = f.id;
+  save();
+  return f;
+}
+const DOMAIN_NAMES = {
+  memory: 'Память', attention: 'Внимание', logic: 'Логика',
+  creativity: 'Творчество', meta: 'Метакогниция', rat: 'Сообразительность'
+};
+
+/* ---------- «нейронный» фон на canvas ---------- */
+function initNeural() {
+  const cv = $('#neural');
+  if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, nodes = [], raf = null;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COLORS = ['168,85,247', '34,211,238', '244,114,182'];
+
+  function resize() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = Math.floor(W * dpr); cv.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(clamp(W * H / 26000, 18, 46));
+    nodes = Array.from({ length: n }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - .5) * .22, vy: (Math.random() - .5) * .22,
+      r: 1.2 + Math.random() * 1.8, ph: Math.random() * Math.PI * 2,
+      c: COLORS[rnd(COLORS.length)]
+    }));
+  }
+  function frame(t) {
+    ctx.clearRect(0, 0, W, H);
+    // связи
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 18000) {
+          const al = (1 - d2 / 18000) * .17;
+          ctx.strokeStyle = 'rgba(' + a.c + ',' + al.toFixed(3) + ')';
+          ctx.lineWidth = 0.8;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+    }
+    // узлы
+    for (const n of nodes) {
+      if (!reduce) {
+        n.x += n.vx; n.y += n.vy;
+        if (n.x < -10) n.x = W + 10; if (n.x > W + 10) n.x = -10;
+        if (n.y < -10) n.y = H + 10; if (n.y > H + 10) n.y = -10;
+      }
+      const pulse = .55 + .45 * Math.sin(t / 900 + n.ph);
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(' + n.c + ',' + (.5 * pulse + .18).toFixed(3) + ')';
+      ctx.arc(n.x, n.y, n.r * (0.8 + pulse * .6), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (!reduce) raf = requestAnimationFrame(frame);
+  }
+  resize();
+  requestAnimationFrame(frame);
+  window.addEventListener('resize', () => { resize(); if (reduce) requestAnimationFrame(frame); });
+  document.addEventListener('visibilitychange', () => {
+    if (reduce) return;
+    if (document.hidden) { cancelAnimationFrame(raf); raf = null; }
+    else if (!raf) raf = requestAnimationFrame(frame);
+  });
+}
+
+/* ---------- навигация ---------- */
+let currentRoute = 'home';
+function setNav(route) {
+  $$('#navbar button').forEach(b => {
+    b.setAttribute('aria-current', b.dataset.nav === route ? 'true' : 'false');
+  });
+  $('#navbar').classList.toggle('hidden', ['session', 'fact', 'summary', 'onboarding', 'warmup'].includes(route));
+}
+function go(route, payload) {
+  currentRoute = route;
+  const host = $('#screen');
+  const views = {
+    home: viewHome, stats: viewStats, ach: viewAch, diary: viewDiary,
+    settings: viewSettings, onboarding: viewOnboarding, fact: viewFact,
+    summary: viewSummary, session: viewSessionHost, warmup: viewWarmup
+  };
+  // перед сменой экрана гасим таймеры упражнений
+  if (typeof cleanupExercise === 'function') cleanupExercise();
+  const fn = views[route] || viewHome;
+  host.innerHTML = '';
+  const node = fn(payload || {});
+  if (node) host.appendChild(node);
+  setNav(route);
+  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+}
+
+/* хелпер создания элементов из HTML-строки */
+function h(html) {
+  const d = document.createElement('div');
+  d.innerHTML = html.trim();
+  return d.firstElementChild;
+}
+
+/* ============================================================
+   ДВИЖОК СЕССИИ
+   Сессия = 4 блока. Каждый блок: интро → пробы → уверенность
+   → обратная связь с расхождением. Между блоками — дыхательная пауза.
+   Черновик сохраняется после каждой пробы.
+   ============================================================ */
+
+const EX_ORDER = ['mem', 'logic', 'creat', 'rat'];
+const EX_META = {
+  mem: {
+    title: 'Память и внимание', short: 'Память', icon: '◉', domains: ['memory', 'attention'], fact: 'memory',
+    rules: 'Две части. N-back: запоминай стимулы и нажимай «Совпадает», если текущий такой же, как N шагов назад. Затем Струп: выбирай ЦВЕТ чернил, а не слово. Пример: слово «СИНИЙ» написано жёлтым → верный ответ «жёлтый».'
+  },
+  logic: {
+    title: 'Логика и гибкость', short: 'Логика', icon: '◇', domains: ['logic'], fact: 'logic',
+    rules: 'Правило сортировки меняется от пробы к пробе — читай подсказку сверху. Затем задачи на закономерности: продолжи числовой ряд.'
+  },
+  creat: {
+    title: 'Творчество', short: 'Творчество', icon: '✦', domains: ['creativity'], fact: 'creativity',
+    rules: 'Придумай как можно больше необычных применений предмета. Одна идея — одна строка. Затем отметь категории, которые использовал. Оцениваются беглость и гибкость, «правильных» ответов здесь нет.'
+  },
+  rat: {
+    title: 'Сообразительность', short: 'Смекалка', icon: '❖', domains: ['rat'], fact: 'meta',
+    rules: 'Даны три слова. Найди четвёртое, которое образует устойчивое сочетание с каждым из трёх. Пример: «гаечный», «скрипичный», «дверной» → «ключ». Ответ вводи одним словом.'
+  }
+};
+
+/* ---------- переменные текущей сессии ---------- */
+let session = null;
+let sessionPaused = false;
+let exerciseCleanup = null;   // сброс таймеров при выходе
+
+function buildSession(mode) {
+  return {
+    id: 'S' + Date.now(),
+    mode, date: dateKey(),
+    started: new Date().toISOString(),
+    idx: 0,
+    stage: 'intro',           // intro | task | conf | feedback | break | done
+    blocks: [],
+    draft: { blocks: {} }
+  };
+}
+function startSession(mode) {
+  cleanupExercise();
+  session = buildSession(mode || state.settings.mode);
+  state.draft = { session, savedAt: new Date().toISOString() };
+  save(true);
+  go('session');
+}
+function resumeSession() {
+  const d = state.draft && state.draft.session;
+  if (!d) { toast('Черновик не найден'); go('home'); return; }
+  session = d;
+  if (!session.blocks) session.blocks = [];
+  if (!session.draft) session.draft = { blocks: {} };
+  go('session');
+}
+function hasDraft() {
+  return !!(state.draft && state.draft.session && state.draft.session.stage !== 'done');
+}
+function persistDraft() {
+  if (!session) return;
+  state.draft = { session, savedAt: new Date().toISOString() };
+  save();
+}
+function cleanupExercise() {
+  if (exerciseCleanup) { try { exerciseCleanup(); } catch (e) { } exerciseCleanup = null; }
+  $$('.ex-timer-iv').forEach(() => { });
+  if (window.__exTimers) { window.__exTimers.forEach(t => { clearInterval(t); clearTimeout(t); }); }
+  window.__exTimers = [];
+}
+function regTimer(t) {
+  window.__exTimers = window.__exTimers || [];
+  window.__exTimers.push(t);
+  return t;
+}
+
+/* ---------- экран-хост ---------- */
+function viewSessionHost() {
+  const root = h('<div class="screen" id="session-root"></div>');
+  setTimeout(renderSession, 0);
+  return root;
+}
+function renderSession() {
+  const root = $('#session-root');
+  if (!root) return;
+  cleanupExercise();
+  if (!session) { root.innerHTML = '<div class="card"><p class="muted">Сессия не запущена.</p></div>'; return; }
+  const s = session;
+
+  if (s.stage === 'done') { go('summary'); return; }
+  if (s.stage === 'break') return renderBreak(root);
+  if (s.stage === 'conf') return renderConfidence(root);
+  if (s.stage === 'feedback') return renderExerciseFeedback(root);
+  if (s.stage === 'intro') return renderIntro(root);
+
+  const ex = EX_ORDER[Math.min(s.idx, 3)];
+  const M = EX_META[ex];
+  root.innerHTML = '';
+  root.appendChild(h(sessionProgressBar(s)));
+  root.appendChild(h(`<div class="ex-header">
+    <div><div class="ex-title">${M.icon} ${esc(M.title)}</div>
+    <div class="ex-sub">Упражнение ${s.idx + 1} из 4 · уровень ${state.settings.level[ex] || 1}</div></div>
+  </div>`));
+  const mount = h('<div></div>');
+  root.appendChild(mount);
+  const foot = h(`<div class="ex-foot">
+    <button class="btn ghost small" id="btn-pause">⏸ Пауза</button>
+    <button class="btn ghost small" id="btn-help">? Правила</button>
+    <button class="btn ghost small" id="btn-abort">✕ Прервать</button>
+  </div>`);
+  root.appendChild(foot);
+  $('#btn-pause', root).onclick = pauseSession;
+  $('#btn-help', root).onclick = () => showRules(ex);
+  $('#btn-abort', root).onclick = abortSession;
+
+  const runners = { mem: runMem, logic: runLogic, creat: runCreat, rat: runRat };
+  runners[ex](mount, s);
+}
+function sessionProgressBar(s) {
+  let out = '<div class="session-progress" aria-label="Прогресс сессии">';
+  for (let i = 0; i < 4; i++) out += '<i class="' + (i < s.idx ? 'on' : i === s.idx ? 'cur' : '') + '"></i>';
+  return out + '</div>';
+}
+
+/* ---------- интро ---------- */
+function renderIntro(root) {
+  const ex = EX_ORDER[session.idx], M = EX_META[ex];
+  root.innerHTML = '';
+  root.appendChild(h(sessionProgressBar(session)));
+  if (state.settings.showFacts) {
+    const fact = pickFact(M.fact);
+    root.appendChild(h(`<div class="card">
+      <div class="fact-domain">Факт перед упражнением · ${esc(DOMAIN_NAMES[fact.d] || 'Мозг')}</div>
+      <p class="fact-text" style="font-size:.92rem">${esc(fact.t)}</p>
+      <p class="fact-src">${esc(fact.s)}</p>
+    </div>`));
+  }
+  root.appendChild(h(`<div class="card">
+    <div class="chip">Упражнение ${session.idx + 1} из 4 · ${M.domains.map(d => DOMAIN_NAMES[d]).join(' / ')}</div>
+    <h2 class="mt-s">${M.icon} ${esc(M.title)}</h2>
+    <p class="muted">${esc(M.rules)}</p>
+    <div class="tile mt-s"><div class="k">Уровень сложности</div><div class="v">${state.settings.level[ex] || 1} / 10</div></div>
+    ${state.settings.noTimer ? '<p class="dim mt-s">Режим без таймера: время не ограничено, длительность фиксируется.</p>' : ''}
+    <button class="btn primary mt" id="btn-go">Начать упражнение</button>
+  </div>`));
+  $('#btn-go', root).onclick = () => { session.stage = 'task'; persistDraft(); renderSession(); };
+}
+
+/* ---------- уверенность ---------- */
+function renderConfidence(root) {
+  const ex = EX_ORDER[session.idx], M = EX_META[ex];
+  const b = session.draft.blocks[ex] || { acc: 0, n: 0 };
+  root.innerHTML = '';
+  root.appendChild(h(sessionProgressBar(session)));
+  root.appendChild(h(`<div class="card center">
+    <div class="chip pink">${esc(M.short)} · метакогниция</div>
+    <h2 class="mt-s">Насколько ты уверен, что справился?</h2>
+    <p class="dim">Это не влияет на XP. Оценка нужна, чтобы сравнить уверенность с фактическим результатом.</p>
+    <div class="conf-val" id="conf-val">50%</div>
+    <input type="range" min="0" max="100" step="5" value="50" class="conf-slider" id="conf-range" aria-label="Уверенность в процентах">
+    <div class="conf-presets mt-s">
+      <button class="btn ghost small" data-v="25">25%</button>
+      <button class="btn ghost small" data-v="50">50%</button>
+      <button class="btn ghost small" data-v="75">75%</button>
+      <button class="btn ghost small" data-v="90">90%</button>
+    </div>
+    <button class="btn primary mt" id="conf-ok">Показать результат</button>
+  </div>`));
+  const range = $('#conf-range', root), val = $('#conf-val', root);
+  range.oninput = () => { val.textContent = range.value + '%'; };
+  $$('[data-v]', root).forEach(btn => btn.onclick = () => { range.value = btn.dataset.v; val.textContent = btn.dataset.v + '%'; });
+  $('#conf-ok', root).onclick = () => {
+    const blk = session.draft.blocks[ex] || { acc: 0, n: 0 };
+    blk.conf = Number(range.value);
+    session.draft.blocks[ex] = blk;
+    session.stage = 'feedback';
+    persistDraft();
+    renderSession();
+  };
+}
+
+/* ---------- обратная связь ---------- */
+function renderExerciseFeedback(root) {
+  const ex = EX_ORDER[session.idx], M = EX_META[ex];
+  const b = session.draft.blocks[ex] || { acc: 0, n: 0, conf: 50 };
+  const accPct = Math.round((b.acc || 0) * 100);
+  const conf = b.conf == null ? 50 : b.conf;
+  const gap = conf - accPct;
+  const absGap = Math.abs(gap);
+
+  let calibText;
+  if (absGap < 5) calibText = 'Очень точная оценка: уверенность почти совпала с реальностью.';
+  else if (gap > 0) calibText = absGap < 15
+    ? 'Небольшая переоценка: реальность чуть ниже ожиданий. Это нормально.'
+    : 'Заметная переоценка: уверенность была выше фактической точности. Частое и поправимое явление.';
+  else calibText = absGap < 15
+    ? 'Небольшая недооценка: получилось чуть лучше, чем ожидал.'
+    : 'Выраженная недооценка: результат выше ожидаемого — стоит доверять себе немного больше.';
+
+  // адаптивность уровня
+  const change = adaptLevel(ex, b.acc || 0);
+
+  root.innerHTML = '';
+  root.appendChild(h(sessionProgressBar(session)));
+  root.appendChild(h(`<div class="card">
+    <div class="chip">${esc(M.short)} · результат</div>
+    <h2 class="mt-s">Точность: <span class="neon">${accPct}%</span></h2>
+    <p class="dim">Верных: ${b.correct || 0} из ${b.n || 0} · время: ${fmtDur(b.time || 0)}</p>
+    <div class="grid2 mt-s">
+      <div class="tile"><div class="k">Уверенность</div><div class="v">${conf}%</div></div>
+      <div class="tile"><div class="k">Расхождение</div><div class="v">${gap > 0 ? '+' : gap < 0 ? '−' : '±'}${absGap}%</div></div>
+    </div>
+    <p class="mt-s muted">${calibText}</p>
+    ${b.detail ? '<p class="dim">' + esc(b.detail) + '</p>' : ''}
+    ${change ? '<p class="dim">Уровень ' + esc(M.short).toLowerCase() + ': ' + change.from + ' → ' + change.to + (change.to > change.from ? ' (растёт)' : ' (снижается)') + '.</p>' : ''}
+    <button class="btn primary mt" id="fb-next">${session.idx < 3 ? 'Перерыв и дальше' : 'Завершить сессию'}</button>
+  </div>`));
+  $('#fb-next', root).onclick = () => {
+    session.blocks.push({
+      id: ex, title: M.title, domains: M.domains,
+      acc: b.acc || 0, correct: b.correct || 0, n: b.n || 0,
+      conf: b.conf == null ? null : b.conf, time: b.time || 0, detail: b.detail || ''
+    });
+    delete session.draft.blocks[ex];
+    if (session.idx < 3) { session.idx++; session.stage = 'break'; }
+    else session.stage = 'done';
+    persistDraft();
+    renderSession();
+  };
+}
+
+/* ---------- пауза / прерывание ---------- */
+function pauseSession() {
+  sessionPaused = true;
+  persistDraft();
+  cleanupExercise();
+  openModal(`<h2>⏸ Пауза</h2>
+    <p class="muted">Прогресс сохранён. Упражнение продолжится с текущего места. Можно закрыть приложение — при следующем входе появится предложение продолжить.</p>
+    <div class="btn-row mt">
+      <button class="btn primary" id="pause-cont">Продолжить</button>
+      <button class="btn ghost" id="pause-exit">Прервать сессию</button>
+    </div>`, { locked: true, onClose: () => { sessionPaused = false; } });
+  $('#pause-cont').onclick = () => {
+    $('#overlay').innerHTML = '';
+    sessionPaused = false;
+    renderSession();
+  };
+  $('#pause-exit').onclick = () => { $('#overlay').innerHTML = ''; sessionPaused = false; abortSession(); };
+}
+function abortSession() {
+  cleanupExercise();
+  openModal(`<h2>Прервать сессию?</h2>
+    <p class="muted">Частичный прогресс сохранится. При следующем входе можно будет продолжить с этого места.</p>
+    <div class="btn-row mt">
+      <button class="btn ghost" data-close>Остаться</button>
+      <button class="btn magenta" id="abort-yes">Прервать</button>
+    </div>`);
+  $('#abort-yes').onclick = () => {
+    $('#overlay').innerHTML = '';
+    persistDraft();
+    go('home');
+    toast('Сессия сохранена как черновик');
+  };
+}
+
+/* ---------- подсказки ---------- */
+function showRules(ex) {
+  const M = EX_META[ex];
+  openModal(`<h2>? ${esc(M.title)}</h2>
+    <p>${esc(M.rules)}</p>
+    <div class="disclaimer">${state.settings.hints ? 'После ошибки верный ответ показывается на 1–2 секунды, попытка не отнимается.' : 'Показ верного ответа отключён в настройках.'}</div>
+    <button class="btn primary mt" data-close>Понятно</button>`);
+}
+
+/* ---------- дыхательная пауза ---------- */
+function renderBreak(root) {
+  root.innerHTML = '';
+  root.appendChild(h(sessionProgressBar(session)));
+  root.appendChild(h(`<div class="card center">
+    <div class="chip cyan">Перерыв</div>
+    <h2 class="mt-s">Вдох 4 — выдох 6</h2>
+    <div class="breath in" id="breath"><span id="breath-txt">Вдох</span></div>
+    <p class="dim" id="br-left">Осталось 45 секунд. Можно продолжить раньше.</p>
+    <button class="btn primary mt" id="br-skip">Продолжить</button>
+  </div>`));
+  const br = $('#breath', root), txt = $('#breath-txt', root), leftEl = $('#br-left', root);
+  let phaseIn = true, t = 0, left = 45;
+  const iv = setInterval(() => {
+    t++;
+    if (phaseIn && t >= 4) { phaseIn = false; t = 0; br.className = 'breath out'; txt.textContent = 'Выдох'; }
+    else if (!phaseIn && t >= 6) { phaseIn = true; t = 0; br.className = 'breath in'; txt.textContent = 'Вдох'; }
+  }, 1000);
+  const cd = setInterval(() => {
+    left--;
+    if (leftEl) leftEl.textContent = 'Осталось ' + left + ' с. Можно продолжить раньше.';
+    if (left <= 0) next();
+  }, 1000);
+  let moved = false;
+  function next() {
+    if (moved) return;
+    moved = true;
+    clearInterval(iv); clearInterval(cd);
+    session.stage = 'intro';
+    persistDraft();
+    renderSession();
+  }
+  $('#br-skip', root).onclick = next;
+}
+
+/* ---------- завершение блока ---------- */
+function completeBlock(ex, data) {
+  session.draft.blocks[ex] = Object.assign(session.draft.blocks[ex] || {}, data);
+  session.stage = 'conf';
+  persistDraft();
+  renderSession();
+}
+
+/* ============================================================
+   УПРАЖНЕНИЕ 1: N-BACK + СТРУП
+   ============================================================ */
+function runMem(mount) {
+  const lvl = clamp(state.settings.level.mem || 2, 1, 10);
+  const nBack = clamp(1 + Math.floor((lvl - 1) / 3), 1, 4);
+  const visual = lvl % 2 === 0;
+
+  const cfg = {
+    short: { trials: 14, stroop: 10 },
+    normal: { trials: 19, stroop: 12 },
+    intense: { trials: 24, stroop: 15 }
+  }[state.settings.mode] || { trials: 19, stroop: 12 };
+
+  const savedBlk = session.draft.blocks.mem || {};
+  const st = savedBlk.partial || {
+    phase: 'nback', i: 0, n: nBack, visual,
+    seq: [], correct: 0, total: 0,
+    stroop: [], si: 0, sCorrect: 0, sTotal: 0,
+    started: Date.now()
+  };
+  if (!st.seq.length) st.seq = makeNBackSeq(nBack, cfg.trials);
+  if (!st.stroop.length) st.stroop = makeStroop(cfg.stroop, lvl);
+  saveP();
+  function saveP() {
+    session.draft.blocks.mem = Object.assign(session.draft.blocks.mem || {}, { partial: st });
+    persistDraft();
+  }
+
+  let answered = false, trialIv = null;
+
+  function clearTrial() { if (trialIv) { clearInterval(trialIv); trialIv = null; } }
+
+  /* --- n-back проба --- */
+  function drawNback() {
+    if (st.i >= st.seq.length) { st.phase = 'stroop'; st.si = 0; saveP(); return drawStroop(); }
+    answered = false;
+    const cur = st.seq[st.i];
+    const instr = '<p class="prompt">Совпадает ли с тем, что было ' + st.n + ' ' +
+      (st.n === 1 ? 'шаг' : st.n < 5 ? 'шага' : 'шагов') + ' назад?</p>';
+    mount.innerHTML = `<div class="card">
+      <div class="ex-header">
+        <div><div class="ex-title">${st.visual ? 'Визуальный' : 'Вербальный'} n-back · N=${st.n}</div>
+        <div class="ex-sub">Проба ${st.i + 1} из ${st.seq.length}</div></div>
+        <div class="ex-timer" id="tmr">${state.settings.noTimer ? '∞' : ''}</div>
+      </div>
+      <div class="ex-body" id="ex-body">
+        ${instr}
+        ${st.visual
+        ? '<div class="nback-grid">' + Array.from({ length: 9 }, (_, k) =>
+          '<div class="nback-cell' + (k === cur ? ' on' : '') + '"></div>').join('') + '</div>'
+        : '<div class="nback-letter' + (String(cur).length > 2 ? ' nback-word' : '') + '">' + esc(cur) + '</div>'}
+        <div class="btn-row mt">
+          <button class="btn cyan" id="nb-yes">Совпадает</button>
+          <button class="btn" id="nb-no">Новое</button>
+        </div>
+      </div>
+    </div>`;
+    bindFoot();
+    const answer = ok => {
+      if (answered) return;
+      answered = true;
+      clearTrial();
+      const isMatch = st.i >= st.n && sameStim(st.seq[st.i - st.n], cur);
+      const correct = ok === isMatch;
+      st.total++;
+      if (correct) { st.correct++; state.counters.nbackCorrect = (state.counters.nbackCorrect || 0) + 1; }
+      flash(correct, isMatch ? 'Было совпадение с позицией ' + st.n + ' шага назад' : 'Совпадения не было');
+      regTimer(setTimeout(() => { st.i++; saveP(); drawNback(); }, correct ? 300 : 1100));
+    };
+    $('#nb-yes', mount).onclick = () => answer(true);
+    $('#nb-no', mount).onclick = () => answer(false);
+    // лимит на пробу
+    if (!state.settings.noTimer) {
+      const lim = clamp(3600 - lvl * 130, 1600, 3400);
+      const el = $('#tmr', mount);
+      let left = lim / 1000;
+      trialIv = setInterval(() => {
+        left -= 0.1;
+        if (!document.body.contains(el)) { clearTrial(); return; }
+        el.textContent = left > 0 ? left.toFixed(1) + 'с' : '—';
+        el.classList.toggle('warn', left <= 1);
+        if (left <= 0) { clearTrial(); answer(false); }
+      }, 100);
+    }
+  }
+
+  /* --- Струп --- */
+  function drawStroop() {
+    if (st.si >= st.stroop.length) return finishMem();
+    answered = false;
+    const cur = st.stroop[st.si];
+    mount.innerHTML = `<div class="card">
+      <div class="ex-header">
+        <div><div class="ex-title">Струп</div><div class="ex-sub">Выбери цвет чернил · ${st.si + 1} из ${st.stroop.length}</div></div>
+        <div class="ex-timer" id="tmr">${state.settings.noTimer ? '∞' : ''}</div>
+      </div>
+      <div class="ex-body">
+        <p class="prompt">Какого цвета чернила? Не читай слово.</p>
+        <div class="stroop-word" style="color:${cur.ink}">${esc(cur.word)}</div>
+        <div class="opt-grid" id="stroop-opts">
+          ${cur.opts.map((o, k) => '<button class="opt-btn" data-k="' + k + '"><span class="dot" style="background:' + cur.optsHex[k] + ';color:' + cur.optsHex[k] + '"></span>' + esc(o) + '</button>').join('')}
+        </div>
+      </div>
+    </div>`;
+    bindFoot();
+    $$('.opt-btn', mount).forEach(b => b.onclick = () => {
+      if (answered) return;
+      answered = true;
+      clearTrial();
+      const k = Number(b.dataset.k);
+      const correct = cur.opts[k] === cur.answer;
+      st.sTotal++;
+      if (correct) st.sCorrect++;
+      beep(correct ? 'ok' : 'no'); haptic(correct ? 10 : [16, 34, 16]);
+      b.style.outline = correct ? '2px solid #34d399' : '2px solid #94a3b8';
+      if (!correct && state.settings.hints) {
+        const idx = cur.opts.indexOf(cur.answer);
+        const right = $$('.opt-btn', mount)[idx];
+        if (right) right.style.outline = '2px solid #22d3ee';
+        toast('Верный цвет: ' + cur.answer, 1400);
+      }
+      regTimer(setTimeout(() => { st.si++; saveP(); drawStroop(); }, correct ? 260 : 1200));
+    });
+    if (!state.settings.noTimer) {
+      const lim = clamp(4200 - lvl * 150, 1800, 3800);
+      const el = $('#tmr', mount);
+      let left = lim / 1000;
+      trialIv = setInterval(() => {
+        left -= 0.1;
+        if (!document.body.contains(el)) { clearTrial(); return; }
+        el.textContent = left > 0 ? left.toFixed(1) + 'с' : '—';
+        if (left <= 0) {
+          clearTrial();
+          if (!answered) { answered = true; st.sTotal++; st.si++; saveP(); drawStroop(); }
+        }
+      }, 100);
+    }
+  }
+
+  function flash(ok, text) {
+    beep(ok ? 'ok' : 'no'); haptic(ok ? 12 : [18, 40, 18]);
+    const body = $('#ex-body', mount);
+    if (!body) return;
+    const d = document.createElement('div');
+    d.className = 'feedback ' + (ok ? 'ok' : 'no') + ' mt-s';
+    d.innerHTML = (ok ? 'Верно' : 'Неверно') + (state.settings.hints ? ' · <span class="ans">' + esc(text) + '</span>' : '');
+    body.appendChild(d);
+  }
+
+  function bindFoot() {
+    // кнопки подвала переживают перерисовку: перепривязываем делегированием
+  }
+
+  function finishMem() {
+    clearTrial();
+    const n = st.total + st.sTotal, correct = st.correct + st.sCorrect;
+    const acc = n ? correct / n : 0;
+    completeBlock('mem', {
+      acc, correct, n,
+      time: Math.round((Date.now() - st.started) / 1000),
+      detail: 'n-back (N=' + st.n + '): ' + st.correct + '/' + st.total + ' · Струп: ' + st.sCorrect + '/' + st.sTotal + '.'
+    });
+  }
+
+  if (st.phase === 'stroop') drawStroop(); else drawNback();
+}
+
+function sameStim(a, b) { return String(a).toLowerCase() === String(b).toLowerCase(); }
+
+function makeNBackSeq(n, len) {
+  const useWords = Math.random() < 0.35;
+  const pool = useWords ? NB_WORDS : NB_LETTERS;
+  const seq = [];
+  for (let i = 0; i < len; i++) {
+    let v;
+    if (i >= n && Math.random() < 0.34) v = seq[i - n];
+    else {
+      let guard = 0;
+      do { v = pick(pool); guard++; } while (i >= n && v === seq[i - n] && guard < 25);
+    }
+    seq.push(v);
+  }
+  return seq;
+}
+function makeStroop(count, lvl) {
+  const out = [];
+  const conflictShare = clamp(0.3 + lvl * 0.055, 0.35, 0.9);
+  const NEUTRAL = ['ЛАМПА', 'СТОЛ', 'НАБОР', 'ДОМ', 'ЛЕС', 'ПАРК', 'КНИГА', 'РУЧКА'];
+  for (let i = 0; i < count; i++) {
+    const answer = pick(STROOP_COLORS);
+    let word, ink = answer.hex;
+    const r = Math.random();
+    if (r < conflictShare) {
+      const other = pick(STROOP_COLORS.filter(c => c.name !== answer.name));
+      word = other.name.toUpperCase();
+    } else if (r < conflictShare + 0.45) {
+      word = pick(NEUTRAL);
+    } else {
+      word = answer.name.toUpperCase();
+    }
+    const opts = shuffle(STROOP_COLORS).slice(0, 4);
+    if (!opts.some(o => o.name === answer.name)) opts[rnd(4)] = answer;
+    const sh = shuffle(opts);
+    out.push({
+      word, ink, answer: answer.name,
+      opts: sh.map(c => c.name), optsHex: sh.map(c => c.hex)
+    });
+  }
+  return out;
+}
+
+/* ============================================================
+   УПРАЖНЕНИЕ 2: ЛОГИКА И ГИБКОСТЬ
+   ============================================================ */
+function runLogic(mount) {
+  const lvl = clamp(state.settings.level.logic || 2, 1, 10);
+  const cfg = {
+    short: { sw: 10, sq: 3 }, normal: { sw: 14, sq: 4 }, intense: { sw: 18, sq: 6 }
+  }[state.settings.mode] || { sw: 14, sq: 4 };
+
+  const savedBlk = session.draft.blocks.logic || {};
+  const st = savedBlk.partial || {
+    phase: 'switch', i: 0, correct: 0, total: 0,
+    seqCorrect: 0, seqTotal: 0,
+    trials: [], seqs: [], si: 0, started: Date.now()
+  };
+  if (!st.trials.length) st.trials = makeSwitchTrials(cfg.sw, lvl);
+  if (!st.seqs.length) st.seqs = pickSequences(cfg.sq, lvl);
+  saveP();
+  function saveP() {
+    session.draft.blocks.logic = Object.assign(session.draft.blocks.logic || {}, { partial: st });
+    persistDraft();
+  }
+
+  let answered = false, iv = null;
+  function stopT() { if (iv) { clearInterval(iv); iv = null; } }
+
+  function timerStart(limitMs, onUp) {
+    const el = $('#tmr', mount);
+    if (!limitMs) { if (el) el.textContent = '∞'; return; }
+    let left = limitMs / 1000;
+    iv = setInterval(() => {
+      if (!document.body.contains(el)) { stopT(); return; }
+      left -= 0.1;
+      el.textContent = left > 0 ? left.toFixed(1) + 'с' : '—';
+      el.classList.toggle('warn', left <= 5);
+      if (left <= 0) { stopT(); onUp(); }
+    }, 100);
+  }
+
+  /* --- переключение правил --- */
+  function drawSwitch() {
+    if (st.i >= st.trials.length) { st.phase = 'seq'; st.si = 0; saveP(); return drawSeq(); }
+    answered = false;
+    const t = st.trials[st.i];
+    mount.innerHTML = `<div class="card">
+      <div class="ex-header">
+        <div><div class="ex-title">Переключение правил</div>
+        <div class="ex-sub">Проба ${st.i + 1} из ${st.trials.length}${t.switched ? ' · правило сменилось' : ''}</div></div>
+        <div class="ex-timer" id="tmr">${state.settings.noTimer ? '∞' : ''}</div>
+      </div>
+      <div class="ex-body">
+        <div class="rule-banner">${esc(t.question)}</div>
+        <div class="stim">${t.stimHTML}</div>
+        <div class="opt-grid">
+          ${t.options.map((o, k) => '<button class="opt-btn" data-k="' + k + '">' + esc(o) + '</button>').join('')}
+        </div>
+      </div>
+    </div>`;
+    $$('.opt-btn', mount).forEach(b => b.onclick = () => {
+      if (answered) return;
+      answered = true;
+      stopT();
+      const ok = Number(b.dataset.k) === t.answer;
+      st.total++; if (ok) st.correct++;
+      beep(ok ? 'ok' : 'no'); haptic(ok ? 10 : [16, 34, 16]);
+      b.style.outline = ok ? '2px solid #34d399' : '2px solid #94a3b8';
+      if (!ok && state.settings.hints) {
+        const right = $$('.opt-btn', mount)[t.answer];
+        if (right) right.style.outline = '2px solid #22d3ee';
+        toast('Верно: ' + t.options[t.answer], 1400);
+      }
+      regTimer(setTimeout(() => { st.i++; saveP(); drawSwitch(); }, ok ? 250 : 1100));
+    });
+    timerStart(state.settings.noTimer ? 0 : clamp(6000 - lvl * 320, 2600, 5500), () => {
+      if (!answered) { answered = true; st.total++; st.i++; saveP(); drawSwitch(); }
+    });
+  }
+
+  /* --- закономерности --- */
+  function drawSeq() {
+    if (st.si >= st.seqs.length) return finishLogic();
+    answered = false;
+    const q = st.seqs[st.si];
+    mount.innerHTML = `<div class="card">
+      <div class="ex-header">
+        <div><div class="ex-title">Закономерность</div><div class="ex-sub">Задача ${st.si + 1} из ${st.seqs.length}</div></div>
+        <div class="ex-timer" id="tmr">${state.settings.noTimer ? '∞' : ''}</div>
+      </div>
+      <div class="ex-body">
+        <p class="prompt">Продолжи ряд — введи следующее число</p>
+        <div class="seq-view">
+          ${q.seq.map(x => '<span class="cell">' + x + '</span>').join('')}
+          <span class="cell q">?</span>
+        </div>
+        <div class="input-row">
+          <input type="number" inputmode="numeric" id="seq-in" placeholder="Ответ" autocomplete="off">
+          <button class="btn primary" style="width:auto;padding:0 22px" id="seq-ok">→</button>
+        </div>
+        <div id="seq-fb"></div>
+      </div>
+    </div>`;
+    const submit = () => {
+      if (answered) return;
+      const inp = $('#seq-in', mount);
+      const val = inp.value.trim();
+      if (!val) { inp.focus(); return; }
+      answered = true; stopT();
+      const ok = Number(val) === q.ans;
+      st.seqTotal++; if (ok) st.seqCorrect++;
+      beep(ok ? 'ok' : 'no'); haptic(ok ? 10 : [16, 34, 16]);
+      const fb = $('#seq-fb', mount);
+      fb.innerHTML = '<div class="feedback ' + (ok ? 'ok' : 'no') + ' mt-s">' +
+        (ok ? 'Верно' : 'Верный ответ' + (state.settings.hints ? ': <span class="ans">' + q.ans + '</span>' : ' отличается')) +
+        (state.settings.hints && !ok ? '<div class="dim">' + esc(q.hint) + '</div>' : '') + '</div>';
+      inp.disabled = true;
+      regTimer(setTimeout(() => { st.si++; saveP(); drawSeq(); }, ok ? 600 : 1900));
+    };
+    $('#seq-ok', mount).onclick = submit;
+    $('#seq-in', mount).addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+    setTimeout(() => { const i = $('#seq-in', mount); if (i) i.focus(); }, 60);
+    timerStart(state.settings.noTimer ? 0 : 32000, () => {
+      if (!answered) { answered = true; st.seqTotal++; st.si++; saveP(); drawSeq(); }
+    });
+  }
+
+  function finishLogic() {
+    stopT();
+    const n = st.total + st.seqTotal, correct = st.correct + st.seqCorrect;
+    completeBlock('logic', {
+      acc: n ? correct / n : 0, correct, n,
+      time: Math.round((Date.now() - st.started) / 1000),
+      detail: 'Переключение: ' + st.correct + '/' + st.total + ' · закономерности: ' + st.seqCorrect + '/' + st.seqTotal + '.'
+    });
+  }
+
+  if (st.phase === 'seq') drawSeq(); else drawSwitch();
+}
+
+function makeSwitchTrials(count, lvl) {
+  const switchRate = clamp(0.35 + lvl * 0.055, 0.35, 0.85);
+  const out = [];
+  let prevRule = null;
+  for (let i = 0; i < count; i++) {
+    let rule;
+    const doSwitch = i === 0 ? true : Math.random() < switchRate;
+    if (!doSwitch && prevRule) rule = prevRule;
+    else {
+      const pool = ['parity', 'alpha', 'color', 'shape'].filter(r => r !== prevRule);
+      rule = pick(pool);
+    }
+    const t = makeSwitchTrial(rule);
+    t.switched = i > 0 && rule !== prevRule;
+    out.push(t);
+    prevRule = rule;
+  }
+  return out;
+}
+function makeSwitchTrial(rule) {
+  if (rule === 'parity') {
+    const num = 10 + rnd(90);
+    return {
+      rule, question: 'Чётное или нечётное?', stimHTML: String(num),
+      options: ['Чётное', 'Нечётное'], answer: num % 2 === 0 ? 0 : 1
+    };
+  }
+  if (rule === 'alpha') {
+    const vowels = 'АЕЁИОУЫЭЮЯ'.split(''), cons = 'БВГДЖЗКЛМНПРСТФХЦЧШ'.split('');
+    const isVowel = Math.random() < 0.5;
+    return {
+      rule, question: 'Гласная или согласная?', stimHTML: isVowel ? pick(vowels) : pick(cons),
+      options: ['Гласная', 'Согласная'], answer: isVowel ? 0 : 1
+    };
+  }
+  if (rule === 'color') {
+    const c = pick([{ n: 'Фиолетовый', v: '#c084fc' }, { n: 'Циан', v: '#22d3ee' }]);
+    const shape = rnd(2) ? '●' : '■';
+    return {
+      rule, question: 'Какого цвета фигура?',
+      stimHTML: '<span style="color:' + c.v + ';text-shadow:0 0 26px ' + c.v + '">' + shape + '</span>',
+      options: ['Фиолетовый', 'Циан'], answer: c.n === 'Фиолетовый' ? 0 : 1
+    };
+  }
+  const isCircle = Math.random() < 0.5;
+  const col = pick(['#22d3ee', '#c084fc', '#f472b6']);
+  return {
+    rule, question: 'Какая форма?',
+    stimHTML: '<span style="color:' + col + ';text-shadow:0 0 26px ' + col + '">' + (isCircle ? '●' : '■') + '</span>',
+    options: ['Круг', 'Квадрат'], answer: isCircle ? 0 : 1
+  };
+}
+function pickSequences(count, lvl) {
+  const maxLvl = clamp(1 + Math.round(lvl * 0.8), 1, 7);
+  const pool = SEQ_BANK.filter(q => q.lvl <= maxLvl);
+  const chosen = [], used = {};
+  for (let i = 0; i < count && pool.length; i++) {
+    let q, guard = 0;
+    do { q = pick(pool); guard++; } while (used[q.seq.join()] && guard < 50);
+    used[q.seq.join()] = 1;
+    chosen.push(q);
+  }
+  return chosen.length ? chosen : pool.slice(0, count);
+}
+
+/* ============================================================
+   УПРАЖНЕНИЕ 3: ТВОРЧЕСТВО (AUT)
+   Честная оценка: беглость (число уникальных идей), гибкость
+   (число отмеченных категорий), оригинальность (совпадения с
+   банком «редких» ответов). Это не оценка «качества» мышления.
+   ============================================================ */
+function runCreat(mount) {
+  const lvl = clamp(state.settings.level.creat || 2, 1, 10);
+  const visual = lvl % 3 === 0;
+  const seconds = clamp(45 + Math.round(lvl * 3), 45, 90);
+
+  const savedBlk = session.draft.blocks.creat || {};
+  let st = savedBlk.partial;
+  if (!st || !st.itemKey) {
+    const item = visual ? pick(AUT_SHAPES) : pickFresh(AUT_OBJECTS, o => 'aut_' + o.o);
+    const itemKey = visual ? 'shape_' + item.id : 'obj_' + item.o;
+    markRecent('aut_' + itemKey);
+    st = { itemKey, visual, ideas: [], cats: [], seconds, started: Date.now(), left: seconds, running: true, item };
+  }
+  const item = st.item;
+  saveP();
+  function saveP() {
+    session.draft.blocks.creat = Object.assign(session.draft.blocks.creat || {}, { partial: st });
+    persistDraft();
+  }
+
+  const CATS = ['Бытовое', 'Игра', 'Инструмент', 'Декор', 'Еда', 'Транспорт', 'Символ', 'Юмор'];
+  let iv = null, done = false;
+
+  function draw() {
+    const label = st.visual ? item.name : item.o;
+    mount.innerHTML = `<div class="card">
+      <div class="ex-header">
+        <div><div class="ex-title">Необычное применение</div>
+        <div class="ex-sub">${st.visual ? 'Визуальный вариант' : 'Вербальный вариант'} · уровень ${lvl}</div></div>
+        <div class="ex-timer" id="tmr">${state.settings.noTimer ? '∞' : fmtDur(st.left)}</div>
+      </div>
+      <div class="ex-body">
+        ${st.visual
+        ? '<p class="prompt">На что похожа эта фигура? Перечисли как можно больше вариантов.</p>' +
+        '<div style="text-align:center;font-size:5rem;line-height:1.1;color:#c084fc;text-shadow:0 0 34px rgba(168,85,247,.8)">' + shapeGlyph(item.id) + '</div>'
+        : '<p class="prompt">Придумай как можно больше необычных способов использовать:</p>' +
+        '<div style="text-align:center;font-size:2.2rem;font-weight:800;color:#c4b5fd;margin:8px 0 12px">' + esc(label) + '</div>'}
+        <div class="idea-list" id="ideas">${st.ideas.map(i => '<span class="idea">' + esc(i) + '</span>').join('')}</div>
+        <div class="input-row">
+          <input type="text" id="idea-in" placeholder="Одна идея — одна строка" autocomplete="off" maxlength="90">
+          <button class="btn primary" style="width:auto;padding:0 20px" id="idea-add">+</button>
+        </div>
+        <p class="dim mt-s">Идей: <b id="cnt">${st.ideas.length}</b>. Оцениваются беглость и число категорий — «правильных» ответов здесь нет.</p>
+        <div id="cats"></div>
+        <button class="btn cyan mt" id="creat-done">${st.running ? 'Завершить раньше' : 'Получить оценку'}</button>
+      </div>
+    </div>`;
+    const inp = $('#idea-in', mount);
+    const add = () => {
+      if (done) return;
+      const raw = inp.value.trim();
+      if (raw.length < 2) { inp.focus(); return; }
+      if (st.ideas.some(x => norm(x) === norm(raw))) { toast('Такая идея уже есть'); inp.value = ''; return; }
+      st.ideas.push(raw);
+      inp.value = '';
+      $('#ideas', mount).innerHTML = st.ideas.map(i => '<span class="idea">' + esc(i) + '</span>').join('');
+      $('#cnt', mount).textContent = st.ideas.length;
+      beep('ok'); haptic(8);
+      saveP();
+    };
+    $('#idea-add', mount).onclick = add;
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+    $('#creat-done', mount).onclick = () => {
+      if (st.running) { stopTimer(); st.running = false; st.left = 0; saveP(); showCats(); $('#creat-done', mount).textContent = 'Получить оценку'; }
+      else finishCreat();
+    };
+    if (!st.running) showCats();
+    else setTimeout(() => { const i = $('#idea-in', mount); if (i) i.focus(); }, 80);
+  }
+
+  function showCats() {
+    const host = $('#cats', mount);
+    if (!host || host.dataset.done) return;
+    host.dataset.done = '1';
+    host.className = 'mt';
+    host.innerHTML = '<p class="prompt" style="margin-bottom:6px">Какие категории ты затронул? Отметь подходящие</p>' +
+      '<div class="cat-tags">' + CATS.map(c =>
+        '<button class="cat-tag" data-c="' + c + '" aria-pressed="' + (st.cats.indexOf(c) >= 0) + '">' + c + '</button>').join('') + '</div>';
+    $$('.cat-tag', host).forEach(b => b.onclick = () => {
+      const c = b.dataset.c, k = st.cats.indexOf(c);
+      if (k >= 0) st.cats.splice(k, 1); else st.cats.push(c);
+      b.setAttribute('aria-pressed', st.cats.indexOf(c) >= 0 ? 'true' : 'false');
+      saveP();
+    });
+  }
+
+  function stopTimer() { if (iv) { clearInterval(iv); iv = null; } }
+  function startTimer() {
+    if (state.settings.noTimer || !st.running) return;
+    iv = setInterval(() => {
+      st.left--;
+      const el = $('#tmr', mount);
+      if (el) el.textContent = fmtDur(Math.max(0, st.left));
+      if (st.left <= 0) {
+        stopTimer();
+        st.running = false; st.left = 0; saveP();
+        showCats();
+        const b = $('#creat-done', mount);
+        if (b) b.textContent = 'Получить оценку';
+        beep('tick'); haptic([30, 60, 30]);
+      }
+    }, 1000);
+  }
+
+  function finishCreat() {
+    if (done) return;
+    done = true;
+    stopTimer();
+    const ideas = st.ideas;
+    let rare = 0;
+    if (!st.visual && item.rare) {
+      const keys = Object.keys(item.rare);
+      for (const idea of ideas) {
+        const n = norm(idea);
+        for (const k of keys) {
+          if (n.indexOf(norm(k)) >= 0 || item.rare[k].some(w => n.indexOf(norm(w)) >= 0)) { rare++; break; }
+        }
+      }
+    } else if (st.visual) {
+      const obvious = item.rnd.map(norm);
+      rare = ideas.filter(i => !obvious.some(o => norm(i).indexOf(o) >= 0)).length;
+    }
+    const fluencyPct = clamp(ideas.length / 8, 0, 1);
+    const flexPct = clamp(st.cats.length / 5, 0, 1);
+    const origPct = ideas.length ? clamp(rare / Math.max(3, ideas.length * 0.4), 0, 1) : 0;
+    const acc = clamp(fluencyPct * 0.5 + flexPct * 0.25 + origPct * 0.25, 0, 1);
+    completeBlock('creat', {
+      acc, correct: ideas.length, n: Math.max(ideas.length, 1),
+      time: Math.round((Date.now() - st.started) / 1000),
+      detail: 'Идей: ' + ideas.length + ' · категорий: ' + st.cats.length + ' · редких по банку: ' + rare +
+        '. Это оценка беглости и гибкости, а не «качество» творчества.'
+    });
+  }
+
+  draw();
+  startTimer();
+}
+function norm(s) { return String(s).toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9 ]/gi, '').replace(/\s+/g, ' ').trim(); }
+function shapeGlyph(id) {
+  return ({ circle: '●', square: '■', triangle: '▲', line: '╱', wave: '∿', spiral: '◎' })[id] || '●';
+}
+
+/* ============================================================
+   УПРАЖНЕНИЕ 4: RAT — тест отдалённых ассоциаций
+   Используется готовый банк троек, задачи не генерируются случайно.
+   ============================================================ */
+function runRat(mount) {
+  const lvl = clamp(state.settings.level.rat || 2, 1, 10);
+  const count = { short: 4, normal: 6, intense: 8 }[state.settings.mode] || 6;
+
+  const savedBlk = session.draft.blocks.rat || {};
+  const st = savedBlk.partial || { i: 0, correct: 0, total: 0, tasks: [], started: Date.now() };
+  if (!st.tasks.length) st.tasks = pickRats(count);
+  saveP();
+  function saveP() {
+    session.draft.blocks.rat = Object.assign(session.draft.blocks.rat || {}, { partial: st });
+    persistDraft();
+  }
+
+  let answered = false, iv = null;
+  function stopT() { if (iv) { clearInterval(iv); iv = null; } }
+
+  function draw() {
+    if (st.i >= st.tasks.length) return finishRat();
+    answered = false;
+    const t = st.tasks[st.i];
+    mount.innerHTML = `<div class="card">
+      <div class="ex-header">
+        <div><div class="ex-title">Тройка слов</div><div class="ex-sub">Задача ${st.i + 1} из ${st.tasks.length}</div></div>
+        <div class="ex-timer" id="tmr">${state.settings.noTimer ? '∞' : ''}</div>
+      </div>
+      <div class="ex-body">
+        <p class="prompt">Найди четвёртое слово, которое сочетается с каждым из трёх</p>
+        <div class="seq-view" style="font-size:1.18rem">
+          ${t.words.map(w => '<span class="cell">' + esc(w) + '</span>').join('')}
+        </div>
+        <div class="input-row">
+          <input type="text" id="rat-in" placeholder="Четвёртое слово" autocomplete="off" maxlength="30">
+          <button class="btn primary" style="width:auto;padding:0 22px" id="rat-ok">→</button>
+        </div>
+        <div id="rat-fb"></div>
+        ${state.settings.hints ? '<button class="btn ghost small mt-s" id="rat-hint" style="width:100%">Подсказка: первая буква</button>' : ''}
+      </div>
+    </div>`;
+    const submit = () => {
+      if (answered) return;
+      const inp = $('#rat-in', mount);
+      const val = inp.value.trim();
+      if (!val) { inp.focus(); return; }
+      answered = true; stopT();
+      const ok = checkRat(t, val);
+      st.total++; if (ok) st.correct++;
+      beep(ok ? 'ok' : 'no'); haptic(ok ? 10 : [16, 34, 16]);
+      $('#rat-fb', mount).innerHTML = '<div class="feedback ' + (ok ? 'ok' : 'no') + ' mt-s">' +
+        (ok ? 'Верно — ' + esc(t.answer) : 'Загаданное слово' + (state.settings.hints ? ': <span class="ans">' + esc(t.answer) + '</span>' : ' другое')) + '</div>';
+      inp.disabled = true;
+      regTimer(setTimeout(() => { st.i++; saveP(); draw(); }, ok ? 800 : 2100));
+    };
+    $('#rat-ok', mount).onclick = submit;
+    const inp = $('#rat-in', mount);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+    setTimeout(() => { const i = $('#rat-in', mount); if (i) i.focus(); }, 80);
+    const hb = $('#rat-hint', mount);
+    if (hb) hb.onclick = () => {
+      hb.textContent = 'Первая буква: ' + t.answer[0].toUpperCase();
+      hb.disabled = true;
+    };
+    // таймер
+    const el = $('#tmr', mount);
+    if (state.settings.noTimer) { el.textContent = '∞'; }
+    else {
+      let left = 45;
+      iv = setInterval(() => {
+        if (!document.body.contains(el)) { stopT(); return; }
+        left--;
+        el.textContent = fmtDur(Math.max(0, left));
+        el.classList.toggle('warn', left <= 10);
+        if (left <= 0) { stopT(); if (!answered) { answered = true; st.total++; st.i++; saveP(); draw(); } }
+      }, 1000);
+    }
+  }
+
+  function finishRat() {
+    stopT();
+    completeBlock('rat', {
+      acc: st.total ? st.correct / st.total : 0,
+      correct: st.correct, n: st.total,
+      time: Math.round((Date.now() - st.started) / 1000),
+      detail: 'Верных троек: ' + st.correct + ' из ' + st.total + '.'
+    });
+  }
+  draw();
+}
+
+function pickRats(count) {
+  const key = r => 'rat_' + r[0] + r[1] + r[2];
+  const fresh = RAT_BANK.filter(r => !isRecent(key(r)));
+  const use = fresh.length >= count ? fresh : RAT_BANK;
+  const chosen = shuffle(use).slice(0, count);
+  chosen.forEach(r => markRecent(key(r)));
+  return chosen.map(r => ({ words: [r[0], r[1], r[2]], answer: r[3], alt: r[4] || '' }));
+}
+function checkRat(t, val) {
+  const v = norm(val);
+  if (!v) return false;
+  const set = [t.answer].concat(t.alt ? t.alt.split('|') : []);
+  for (const a of set) {
+    const na = norm(a);
+    if (na === v) return true;
+    // допускаем словоформы: общий корень при длине ≥ 4
+    if (v.length >= 4 && na.length >= 4 && (na.slice(0, 4) === v.slice(0, 4))) return true;
+  }
+  return false;
+}
+
+/* ============================================================
+   ЭКРАНЫ ПРИЛОЖЕНИЯ
+   ============================================================ */
+
+/* ---------- главный экран ---------- */
+function viewHome() {
+  const li = levelInfo(state.xpTotal);
+  const today = dateKey();
+  const rest = isRestDay(today);
+  const info = state.days[today] || {};
+  const doneToday = trainedOn(today);
+  const draft = hasDraft();
+  const M = MODES[state.settings.mode] || MODES.normal;
+
+  const root = h('<div class="screen"></div>');
+  root.appendChild(h(`<div class="topbar">
+    <div class="brand"><span class="orb"></span> Тренировка мозга</div>
+    <button class="btn ghost small" id="go-settings" aria-label="Настройки">⚙</button>
+  </div>`));
+
+  root.appendChild(h(`<div class="card hero">
+    <div class="spread">
+      <div>
+        <div class="dim">Уровень</div>
+        <div class="lvl"><b class="neon">${li.level}</b><span class="dim">/ 100</span></div>
+      </div>
+      <div class="streak-ring">
+        <span class="flame">◈</span>
+        <div style="text-align:right">
+          <div style="font-weight:800;font-size:1.3rem">${state.streak.count}</div>
+          <div class="dim">${plural(state.streak.count, 'день', 'дня', 'дней')} подряд</div>
+        </div>
+      </div>
+    </div>
+    <div class="mt-s"><div class="bar"><i style="width:${li.pct}%"></i></div>
+      <div class="spread mt-s"><small>${li.into} / ${li.need} XP до ${li.level + 1} уровня</small>
+      <small class="dim">всего ${state.xpTotal} XP</small></div>
+    </div>
+    <div class="grid3 mt">
+      <div class="tile"><div class="v">${state.xp}</div><div class="k">XP в запасе</div></div>
+      <div class="tile"><div class="v">${info.sessions || 0}</div><div class="k">Сессий сегодня</div></div>
+      <div class="tile"><div class="v">${state.sessions.length}</div><div class="k">Всего сессий</div></div>
+    </div>
+  </div>`));
+
+  if (draft) {
+    const card = h(`<div class="card">
+      <div class="chip pink">Незавершённая сессия</div>
+      <p class="muted mt-s">Можно продолжить с сохранённого места — прогресс не потерян.</p>
+      <div class="btn-row">
+        <button class="btn primary" id="resume">Продолжить</button>
+        <button class="btn ghost" id="drop">Удалить черновик</button>
+      </div>
+    </div>`);
+    root.appendChild(card);
+    $('#resume', card).onclick = () => resumeSession();
+    $('#drop', card).onclick = () => {
+      openModal(`<h2>Удалить черновик?</h2><p class="muted">Незавершённый прогресс этой сессии будет потерян.</p>
+        <div class="btn-row mt"><button class="btn ghost" data-close>Отмена</button>
+        <button class="btn magenta" id="drop-yes">Удалить</button></div>`);
+      $('#drop-yes').onclick = () => { state.draft = null; save(true); $('#overlay').innerHTML = ''; go('home'); };
+    };
+  }
+
+  const statusText = rest
+    ? 'Сегодня день отдыха: серия сохраняется, XP за тренировку не начисляется. Если хочется — можно потренироваться вне зачёта.'
+    : doneToday
+      ? 'Сессия дня уже выполнена. Повторная тренировка не повредит серии.'
+      : 'Готов к тренировке. Ориентировочное время — ' + M.label + '.';
+
+  const startCard = h(`<div class="card">
+    <h2>${rest ? '◌ День отдыха' : doneToday ? '✓ Сегодня закрыто' : '◈ Сессия дня'}</h2>
+    <p class="muted">${statusText}</p>
+    <div class="seg" id="mode-seg">
+      ${Object.keys(MODES).map(k => '<button data-mode="' + k + '" aria-pressed="' + (state.settings.mode === k) + '">' +
+        MODES[k].name + '<br><span class="dim">' + MODES[k].label + '</span></button>').join('')}
+    </div>
+    <button class="btn primary mt" id="start">${draft ? 'Новая сессия' : 'Начать сессию'}</button>
+    <p class="dim mt-s">4 упражнения: память · логика · творчество · сообразительность. После каждого — вопрос об уверенности.</p>
+  </div>`);
+  root.appendChild(startCard);
+  $$('[data-mode]', startCard).forEach(b => b.onclick = () => {
+    state.settings.mode = b.dataset.mode; save(true);
+    $$('[data-mode]', startCard).forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  });
+  $('#start', startCard).onclick = beginDayFlow;
+  $('#go-settings', root).onclick = () => go('settings');
+
+  const missed = findMissedDay();
+  if (missed) {
+    const c = h(`<div class="card">
+      <div class="chip pink">Пропуск дня</div>
+      <p class="muted mt-s">Пропущен учебный день ${fmtDate(missed)}. Его можно закрыть за <b>${XP_SKIP_COST} XP</b> — это стоимость трёх идеальных сессий. Тогда серия не прервётся.</p>
+      <div class="spread">
+        <small>В запасе: <b>${state.xp} XP</b></small>
+        <button class="btn magenta small" id="pay-skip" ${state.xp < XP_SKIP_COST ? 'disabled' : ''}>Оплатить ${XP_SKIP_COST} XP</button>
+      </div>
+    </div>`);
+    root.appendChild(c);
+    $('#pay-skip', c).onclick = () => paySkip(missed);
+  }
+
+  const f = FACT_BY_ID[state.lastFact];
+  if (f) {
+    const fc = h(`<div class="card">
+      <div class="fact-domain">${esc(DOMAIN_NAMES[f.d] || 'Мозг')}</div>
+      <p class="fact-text" style="font-size:.95rem">${esc(f.t)}</p>
+      <div class="spread"><small class="fact-src">${esc(f.s)}</small>
+      <button class="btn ghost small" id="copy-fact">Копировать</button></div>
+    </div>`);
+    root.appendChild(fc);
+    $('#copy-fact', fc).onclick = () => copyText(f.t + ' (' + f.s + ')');
+  }
+
+  root.appendChild(h(`<p class="dim center mt">Данные хранятся только на этом устройстве. Ничего не отправляется в сеть.</p>`));
+  return root;
+}
+
+/* ---------- факт дня ---------- */
+const FACT_BY_ID = {};
+FACTS.forEach(f => { FACT_BY_ID[f.id] = f; });
+
+function beginDayFlow() {
+  if (state.settings.warmup) { go('warmup'); return; }
+  if (!state.settings.showFacts) { startSession(); return; }
+  go('fact');
+}
+function viewFact() {
+  const domains = ['memory', 'attention', 'logic', 'creativity', 'meta'];
+  const f = pickFact(pick(domains));
+  state.todayFact = { id: f.id, date: dateKey() };
+  save(true);
+  const root = h('<div class="screen"></div>');
+  root.appendChild(h(`<div class="topbar">
+    <button class="btn ghost small" id="fact-back">← Назад</button>
+    <div class="chip cyan">Факт дня</div>
+    <span style="width:70px"></span>
+  </div>`));
+  root.appendChild(h(`<div class="card">
+    <div class="fact-domain">${esc(DOMAIN_NAMES[f.d] || 'Мозг')}</div>
+    <p class="fact-text">${esc(f.t)}</p>
+    <p class="fact-src">Источник: ${esc(f.s)}</p>
+    <p class="dim mt-s">Банк фактов: ${FACTS.length} записей, повтор не раньше чем через 30 дней.</p>
+    <button class="btn primary mt" id="fact-start">Начать тренировку</button>
+    <div class="btn-row mt-s"><button class="btn ghost" id="fact-copy">Скопировать факт</button></div>
+  </div>`));
+  $('#fact-back', root).onclick = () => go('home');
+  $('#fact-start', root).onclick = () => startSession();
+  $('#fact-copy', root).onclick = () => copyText(f.t + ' — ' + f.s);
+  return root;
+}
+
+/* ---------- разминка ---------- */
+function viewWarmup() {
+  const root = h('<div class="screen"></div>');
+  root.appendChild(h(`<div class="topbar"><div class="brand"><span class="orb"></span> Разминка</div>
+    <button class="btn ghost small" id="wu-skip">Пропустить</button></div>`));
+  const card = h(`<div class="card center">
+    <div class="chip cyan">1 минута · внимание</div>
+    <h2 class="mt-s">Нажми, когда увидишь совпадение цвета</h2>
+    <p class="dim">Простая проба на бдительность: круг и его подпись. Если совпадают — жми «Да».</p>
+    <div style="font-size:4rem;margin:10px 0" id="wu-stim">●</div>
+    <div class="btn-row"><button class="btn cyan" id="wu-yes">Совпадает</button></div>
+    <p class="mt-s dim" id="wu-score">0 верных из 0</p>
+  </div>`);
+  root.appendChild(card);
+  const COLORS = [['красный', '#f87171'], ['зелёный', '#4ade80'], ['синий', '#60a5fa'], ['жёлтый', '#facc15']];
+  let hits = 0, tries = 0, cur = null, timer = null, left = 60;
+  function newTrial() {
+    const c = pick(COLORS);
+    const label = Math.random() < 0.5 ? c[0] : pick(COLORS)[0];
+    cur = (label === c[0]);
+    $('#wu-stim', root).innerHTML = '<span style="color:' + c[1] + ';text-shadow:0 0 26px ' + c[1] + '">●</span> ' +
+      '<span style="font-size:1.1rem;color:var(--muted)">' + esc(label) + '</span>';
+  }
+  $('#wu-yes', root).onclick = () => {
+    tries++; if (cur) hits++;
+    beep(cur ? 'ok' : 'no'); haptic(8);
+    $('#wu-score', root).textContent = hits + ' верных из ' + tries;
+    newTrial();
+  };
+  const tick = setInterval(() => {
+    left--;
+    if (left <= 0 || !document.body.contains(card)) { clearInterval(tick); if (document.body.contains(card)) finish(); }
+  }, 1000);
+  function finish() {
+    toast('Разминка завершена: ' + hits + ' из ' + tries);
+    beginAfterWarmup();
+  }
+  $('#wu-skip', root).onclick = () => { clearInterval(tick); beginAfterWarmup(); };
+  newTrial();
+  return root;
+}
+function beginAfterWarmup() {
+  if (!state.settings.showFacts) { startSession(); return; }
+  go('fact');
+}
+
+/* ---------- итоги сессии ---------- */
+function viewSummary() {
+  const blocks = session.blocks || [];
+  const root = h('<div class="screen"></div>');
+  if (!blocks.length) {
+    root.appendChild(h('<div class="card"><h2>Сессия пуста</h2><button class="btn primary mt" id="to-home">На главную</button></div>'));
+    $('#to-home', root).onclick = () => go('home');
+    return root;
+  }
+
+  // XP: 25 за упражнение + бонус за точность
+  let xp = 0;
+  blocks.forEach(b => { xp += XP_BASE + Math.round(clamp(b.acc, 0, 1) * XP_BASE); });
+  const perfect = blocks.every(b => b.acc >= PERFECT_THRESHOLD);
+  if (perfect) xp = XP_PERFECT_SESSION;
+  if (isRestDay(session.date)) xp = 0;
+  const overallAcc = avg(blocks.map(b => b.acc));
+  const confs = blocks.filter(b => b.conf != null);
+  const avgConf = confs.length ? avg(confs.map(b => b.conf)) : null;
+  const calib = avgConf == null ? null : Math.round(avgConf - overallAcc * 100);
+  const duration = Math.round((Date.now() - new Date(session.started).getTime()) / 1000);
+
+  /* запись в историю — только один раз */
+  if (!session.recorded) {
+    session.recorded = true;
+    const rec = {
+      id: session.id, date: session.date, started: session.started,
+      duration, mode: session.mode, xp,
+      blocks: blocks.map(b => ({
+        id: b.id, acc: Math.round(b.acc * 1000) / 1000,
+        correct: b.correct, n: b.n, conf: b.conf, time: b.time
+      })),
+      acc: Math.round(overallAcc * 1000) / 1000,
+      conf: avgConf == null ? null : Math.round(avgConf),
+      calibration: calib, perfect
+    };
+    state.sessions.push(rec);
+    state.xp += xp; state.xpTotal += xp;
+    state.counters.sessions = (state.counters.sessions || 0) + 1;
+    if (perfect) state.counters.perfect = (state.counters.perfect || 0) + 1;
+    state.counters.domains = state.counters.domains || {};
+    blocks.forEach(b => b.domains.forEach(d => {
+      state.counters.domains[d] = (state.counters.domains[d] || 0) + 1;
+    }));
+    const day = state.days[session.date] || {};
+    day.sessions = (day.sessions || 0) + 1;
+    day.xp = (day.xp || 0) + xp;
+    state.days[session.date] = day;
+    recomputeStreak();
+    state.streak.lastDate = session.date;
+    state.draft = null;
+    save(true);
+    checkAchievements({ exerciseDone: true, calib });
+    beep('win'); haptic([20, 60, 20, 60, 40]);
+  }
+
+  const prev = state.sessions[state.sessions.length - 2];
+  let cmp = '';
+  if (prev) {
+    const diff = Math.round((overallAcc - prev.acc) * 100);
+    if (diff > 0) cmp = 'Точность выросла на ' + diff + '% по сравнению с прошлой сессией.';
+    else if (diff < 0) cmp = 'Точность отличается от прошлой сессии на ' + Math.abs(diff) + '% — это нормальные колебания.';
+    else cmp = 'Точность такая же, как в прошлый раз.';
+  }
+
+  const weakest = blocks.slice().sort((a, b) => a.acc - b.acc)[0];
+  const tips = {
+    mem: 'в следующий раз проговаривай стимул и сразу отпускай предыдущий — так проще обновлять содержимое рабочей памяти.',
+    logic: 'в следующий раз сначала прочитай правило сортировки, и только потом смотри на стимул: цена переключения заметно снижается.',
+    creat: 'в следующий раз попробуй зайти с другой категории: не «что это», а «что этим можно сделать» или «где это встречается».',
+    rat: 'в следующий раз перебирай слова по очереди и мысленно проверяй каждое: «крепкий × …», «зелёный × …», «чёрный × …».'
+  };
+
+  root.appendChild(h(`<div class="card center">
+    <div class="chip">Сессия завершена</div>
+    <h1 class="mt-s neon">+${xp} XP</h1>
+    <p class="muted">${perfect ? 'Идеальная сессия: все упражнения ≥ 80%.' : 'Результат записан в историю.'}</p>
+    <div class="grid3 mt">
+      <div class="tile"><div class="v">${Math.round(overallAcc * 100)}%</div><div class="k">Точность</div></div>
+      <div class="tile"><div class="v">${fmtDur(duration)}</div><div class="k">Длительность</div></div>
+      <div class="tile"><div class="v">${state.streak.count}</div><div class="k">Серия</div></div>
+    </div>
+    ${cmp ? '<p class="mt-s muted">' + esc(cmp) + '</p>' : ''}
+  </div>`));
+
+  let rows = '<div class="card"><h3>По упражнениям</h3>';
+  blocks.forEach(b => {
+    const gap = b.conf == null ? null : Math.round(b.conf - b.acc * 100);
+    rows += '<div class="pct-row"><div><div class="t">' + esc(EX_META[b.id].short) +
+      (b.conf == null ? '' : ' <span class="dim">уверенность ' + b.conf + '%' +
+        (gap > 0 ? ' · +' + gap : gap < 0 ? ' · −' + Math.abs(gap) : ' · ±0') + '%</span>') +
+      '</div><div class="pct-bar"><i style="width:' + Math.round(b.acc * 100) + '%"></i></div></div>' +
+      '<div style="font-weight:800">' + Math.round(b.acc * 100) + '%</div></div>';
+  });
+  root.appendChild(h(rows + '</div>'));
+
+  root.appendChild(h(`<div class="card">
+    <h3>Уверенность и реальность</h3>
+    <p class="muted">Средняя уверенность: ${avgConf == null ? '—' : Math.round(avgConf) + '%'} · фактическая точность: ${Math.round(overallAcc * 100)}%.</p>
+    <div class="tile"><div class="k">Расхождение</div><div class="v">${calib == null ? '—' : (calib > 0 ? '+' : calib < 0 ? '−' : '±') + Math.abs(calib) + '%'}</div></div>
+    <p class="dim mt-s">${calib == null ? '' : Math.abs(calib) < 5 ? 'Калибровка очень точная.' :
+      calib > 0 ? 'Небольшая переоценка — обычное явление. Обратная связь помогает её уменьшать.' :
+        'Недооценка: результат выше ожиданий.'}</p>
+    ${calibChartSVG(7)}
+  </div>`));
+
+  root.appendChild(h(`<div class="card">
+    <h3>На следующий раз</h3>
+    <p class="muted">Самое сложное сегодня — «${esc(EX_META[weakest.id].short)}». Совет: ${esc(tips[weakest.id] || '')}</p>
+    <p class="dim">Это не оценка способностей, а точка внимания.</p>
+  </div>`));
+
+  root.appendChild(h(`<div class="card">
+    <h3>Короткая заметка</h3>
+    <p class="dim">Что было легко, что сложно, что заметил.</p>
+    <textarea id="note-in" placeholder="Например: N-back на третьем уровне даётся легче, чем на прошлой неделе."></textarea>
+    <button class="btn primary mt-s" id="note-save">Сохранить заметку</button>
+  </div>`));
+
+  const todayStr = dateKey();
+  const newAch = ACHIEVEMENTS.filter(a => state.ach[a.id] && state.ach[a.id].slice(0, 10) === todayStr);
+  if (newAch.length) {
+    let a = '<div class="card"><h3>Новые достижения</h3>';
+    newAch.forEach(x => {
+      a += '<div class="ach"><div class="badge">' + x.icon + '</div><div><div class="t">' +
+        esc(x.title) + '</div><div class="d">' + esc(x.desc) + '</div></div></div>';
+    });
+    root.appendChild(h(a + '</div>'));
+  }
+
+  root.appendChild(h(`<div class="btn-row mt">
+    <button class="btn primary" id="sum-home">На главную</button>
+    <button class="btn ghost" id="sum-share">Поделиться результатом</button>
+  </div>`));
+
+  $('#note-save', root).onclick = () => {
+    const t = $('#note-in', root).value.trim();
+    if (!t) { toast('Заметка пустая'); return; }
+    state.diary.unshift({ id: 'D' + Date.now(), date: session.date, text: t, updated: new Date().toISOString() });
+    const d = state.days[session.date] || { sessions: 1 };
+    d.note = true; state.days[session.date] = d;
+    save(true); toast('Заметка сохранена');
+    $('#note-in', root).value = '';
+  };
+  $('#sum-home', root).onclick = () => { session = null; go('home'); };
+  $('#sum-share', root).onclick = () => {
+    const txt = 'Тренировка мозга · ' + fmtDate(session.date) + '\n' +
+      'XP: ' + xp + ' · точность: ' + Math.round(overallAcc * 100) + '%\n' +
+      blocks.map(b => EX_META[b.id].short + ': ' + Math.round(b.acc * 100) + '%').join('\n') +
+      '\nСерия: ' + state.streak.count + ' ' + plural(state.streak.count, 'день', 'дня', 'дней');
+    copyText(txt);
+  };
+  return root;
+}
+
+function copyText(t) {
+  const done = () => toast('Скопировано в буфер обмена');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(done).catch(() => fallbackCopy(t, done));
+  } else fallbackCopy(t, done);
+}
+function fallbackCopy(t, done) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove(); done();
+  } catch (e) { toast('Копирование недоступно в этом браузере'); }
+}
+
+/* ---------- графики ---------- */
+function calibChartSVG(days) {
+  const data = [];
+  const today = dateKey();
+  for (let i = days - 1; i >= 0; i--) {
+    const k = addDays(today, -i);
+    const ss = state.sessions.filter(s => s.date === k && s.conf != null);
+    data.push({
+      date: k,
+      conf: ss.length ? avg(ss.map(s => s.conf)) : null,
+      acc: ss.length ? avg(ss.map(s => s.acc * 100)) : null
+    });
+  }
+  if (!data.some(d => d.conf != null)) {
+    return '<p class="dim mt-s">Данных за последние ' + days + ' дней пока нет — график появится после нескольких сессий.</p>';
+  }
+  const W = 520, H = 170, P = 26;
+  const x = i => P + i * ((W - P * 2) / Math.max(1, data.length - 1));
+  const y = v => H - P - (v / 100) * (H - P * 2);
+  let pathC = '', pathA = '', dots = '';
+  data.forEach((d, i) => {
+    if (d.conf != null) {
+      pathC += (pathC ? ' L' : 'M') + x(i).toFixed(1) + ' ' + y(d.conf).toFixed(1);
+      dots += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(d.conf).toFixed(1) + '" r="3" fill="#a855f7"/>';
+    }
+    if (d.acc != null) {
+      pathA += (pathA ? ' L' : 'M') + x(i).toFixed(1) + ' ' + y(d.acc).toFixed(1);
+      dots += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(d.acc).toFixed(1) + '" r="3" fill="#22d3ee"/>';
+    }
+  });
+  let grid = '';
+  [0, 25, 50, 75, 100].forEach(v => {
+    grid += '<line x1="' + P + '" x2="' + (W - P) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="rgba(128,128,160,.18)"/>' +
+      '<text x="3" y="' + (y(v) + 4) + '" font-size="10" fill="#8890b0">' + v + '%</text>';
+  });
+  return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Уверенность и точность за ' + days + ' дней">' +
+    grid +
+    (pathC ? '<path d="' + pathC + '" fill="none" stroke="#a855f7" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>' : '') +
+    (pathA ? '<path d="' + pathA + '" fill="none" stroke="#22d3ee" stroke-width="2.4" stroke-dasharray="6 4" stroke-linejoin="round"/>' : '') +
+    dots + '</svg>' +
+    '<div class="legend"><span><i style="background:#a855f7"></i>Уверенность</span><span><i style="background:#22d3ee"></i>Фактическая точность</span></div>';
+}
+function lineChartSVG(series, color) {
+  if (!series.some(s => s.v != null)) return '<p class="dim" style="margin:4px 0">нет данных</p>';
+  const W = 520, H = 110, P = 14;
+  const x = i => P + i * ((W - P * 2) / Math.max(1, series.length - 1));
+  const y = v => H - P - v * (H - P * 2);
+  let line = '', dots = '', firstIdx = -1, lastIdx = -1;
+  series.forEach((s, i) => {
+    if (s.v == null) return;
+    if (firstIdx < 0) firstIdx = i;
+    lastIdx = i;
+    line += (line ? ' L' : 'M') + x(i).toFixed(1) + ' ' + y(s.v).toFixed(1);
+    dots += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(s.v).toFixed(1) + '" r="2.4" fill="' + color + '"/>';
+  });
+  const area = line + ' L' + x(lastIdx).toFixed(1) + ' ' + (H - P) + ' L' + x(firstIdx).toFixed(1) + ' ' + (H - P) + ' Z';
+  return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img">' +
+    '<line x1="' + P + '" x2="' + (W - P) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="rgba(128,128,160,.2)"/>' +
+    '<path d="' + area + '" fill="' + color + '" opacity=".10"/>' +
+    '<path d="' + line + '" fill="none" stroke="' + color + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
+    dots + '</svg>';
+}
+
+/* ---------- серия по домену ---------- */
+function domainSeries(domain, days) {
+  const out = [];
+  const today = dateKey();
+  for (let i = days - 1; i >= 0; i--) {
+    const k = addDays(today, -i);
+    const ss = state.sessions.filter(s => s.date === k);
+    const vals = [];
+    ss.forEach(s => {
+      if (domain === 'meta') {
+        if (s.calibration != null) vals.push(1 - Math.min(1, Math.abs(s.calibration) / 100));
+        return;
+      }
+      s.blocks.forEach(b => {
+        if (b.id === 'mem' && (domain === 'memory' || domain === 'attention')) vals.push(b.acc);
+        else if (b.id === 'logic' && domain === 'logic') vals.push(b.acc);
+        else if (b.id === 'creat' && domain === 'creativity') vals.push(b.acc);
+        else if (b.id === 'rat' && domain === 'rat') vals.push(b.acc);
+      });
+    });
+    out.push({ date: k, v: vals.length ? avg(vals) : null });
+  }
+  return out;
+}
+
+/* ---------- календарь ---------- */
+function calendarHTML(monthOffset) {
+  const now = new Date();
+  const base = new Date(now.getFullYear(), now.getMonth() + (monthOffset || 0), 1);
+  const year = base.getFullYear(), month = base.getMonth();
+  const startDow = (new Date(year, month, 1).getDay() + 6) % 7;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const monthName = base.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+  let out = '<div class="calendar-wrap"><div class="spread mb"><b style="text-transform:capitalize">' + esc(monthName) + '</b></div><div class="cal">';
+  out += ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(d => '<div class="dow">' + d + '</div>').join('');
+  for (let i = 0; i < startDow; i++) out += '<div class="day blank"></div>';
+  const todayK = dateKey();
+  for (let d = 1; d <= daysInMonth; d++) {
+    const k = year + '-' + pad2(month + 1) + '-' + pad2(d);
+    const info = state.days[k];
+    const cls = ['day'];
+    if (info && info.sessions > 0) cls.push('trained');
+    else if (isRestDay(k)) cls.push('rest');
+    if (k === todayK) cls.push('today');
+    let marks = '';
+    if (info && info.note) marks += '<span class="mark">✎</span>';
+    if (info && info.paid) marks += '<span class="dotx"></span>';
+    out += '<div class="' + cls.join(' ') + '">' + d + marks + '</div>';
+  }
+  return out + '</div></div>';
+}
+
+/* ---------- статистика ---------- */
+function viewStats(payload) {
+  const tab = (payload && payload.tab) || 'domains';
+  const root = h('<div class="screen"></div>');
+  const li = levelInfo(state.xpTotal);
+  const cal = state.sessions.filter(s => s.calibration != null);
+  const meanCalib = cal.length ? avg(cal.map(s => Math.abs(s.calibration))) : null;
+
+  root.appendChild(h('<div class="topbar"><div class="brand"><span class="orb"></span> Статистика</div></div>'));
+  root.appendChild(h(`<div class="card">
+    <div class="grid4">
+      <div class="tile"><div class="v">${state.sessions.length}</div><div class="k">Сессий</div></div>
+      <div class="tile"><div class="v">${li.level}</div><div class="k">Уровень</div></div>
+      <div class="tile"><div class="v">${state.streak.count}</div><div class="k">Серия</div></div>
+      <div class="tile"><div class="v">${meanCalib == null ? '—' : Math.round(meanCalib) + '%'}</div><div class="k">Калибровка</div></div>
+    </div>
+    <p class="dim mt-s">Индекс калибровки — среднее расхождение между уверенностью и фактической точностью. Чем меньше, тем точнее самооценка.</p>
+  </div>`));
+
+  const tabs = h(`<div class="seg mb">
+    <button data-t="domains" aria-pressed="${tab === 'domains'}">Домены</button>
+    <button data-t="calib" aria-pressed="${tab === 'calib'}">Калибровка</button>
+    <button data-t="history" aria-pressed="${tab === 'history'}">История</button>
+    <button data-t="cal" aria-pressed="${tab === 'cal'}">Календарь</button>
+  </div>`);
+  root.appendChild(tabs);
+  $$('[data-t]', tabs).forEach(b => b.onclick = () => go('stats', { tab: b.dataset.t }));
+
+  const body = h('<div></div>');
+  root.appendChild(body);
+  const DOMS = [
+    { k: 'memory', n: 'Память', c: '#a855f7' },
+    { k: 'attention', n: 'Внимание', c: '#22d3ee' },
+    { k: 'logic', n: 'Логика', c: '#f472b6' },
+    { k: 'creativity', n: 'Творчество', c: '#fbbf24' },
+    { k: 'rat', n: 'Сообразительность', c: '#34d399' },
+    { k: 'meta', n: 'Метакогниция', c: '#c084fc' }
+  ];
+
+  if (tab === 'domains') {
+    [['Неделя', 7], ['Месяц', 30]].forEach(([title, days]) => {
+      let html = '<div class="card"><h3>' + title + '</h3>';
+      DOMS.forEach(dm => {
+        const s = domainSeries(dm.k, days);
+        const vals = s.filter(x => x.v != null).map(x => x.v);
+        html += '<div style="padding:9px 0;border-bottom:1px solid rgba(128,128,160,.14)">' +
+          '<div class="spread"><span style="font-weight:600;font-size:.9rem">' + dm.n + '</span>' +
+          '<span class="badge-soft">' + (vals.length ? Math.round(avg(vals) * 100) + '%' : '—') + '</span></div>' +
+          lineChartSVG(s, dm.c) + '</div>';
+      });
+      html += '<p class="dim mt-s">Линия — средняя точность блоков за день. Дни без занятий не рисуются.</p></div>';
+      body.appendChild(h(html));
+    });
+    body.appendChild(h(percentilesHTML()));
+  }
+
+  if (tab === 'calib') {
+    body.appendChild(h(`<div class="card"><h3>Уверенность и точность · 7 дней</h3>${calibChartSVG(7)}</div>`));
+    body.appendChild(h(`<div class="card"><h3>Уверенность и точность · 30 дней</h3>${calibChartSVG(30)}</div>`));
+    let rows = '<div class="card"><h3>Последние оценки</h3>';
+    let any = false;
+    state.sessions.slice().reverse().slice(0, 10).forEach(s => {
+      if (s.conf == null) return;
+      any = true;
+      const gap = Math.round(s.conf - s.acc * 100);
+      rows += '<div class="list-item"><div><div class="t">' + fmtDate(s.date) + '</div>' +
+        '<div class="d">уверенность ' + s.conf + '% · точность ' + Math.round(s.acc * 100) + '%</div></div>' +
+        '<div class="badge-soft">' + (gap > 0 ? '+' : gap < 0 ? '−' : '±') + Math.abs(gap) + '%</div></div>';
+    });
+    if (!any) rows += '<p class="muted">Данных пока нет.</p>';
+    body.appendChild(h(rows + '</div>'));
+  }
+
+  if (tab === 'history') {
+    if (!state.sessions.length) {
+      body.appendChild(h('<div class="card"><p class="muted">История пока пуста.</p></div>'));
+    } else {
+      let html = '<div class="card"><h3>История сессий</h3>';
+      state.sessions.slice().reverse().slice(0, 80).forEach(s => {
+        const parts = s.blocks.map(b => EX_META[b.id].short.slice(0, 4) + ' ' + Math.round(b.acc * 100) + '%').join(' · ');
+        html += '<div class="list-item"><div><div class="t">' + fmtDate(s.date) +
+          (s.perfect ? ' <span class="chip" style="padding:2px 7px;font-size:.68rem">идеальная</span>' : '') + '</div>' +
+          '<div class="d">' + fmtDur(s.duration) + ' · ' + esc(parts) + '</div></div>' +
+          '<div class="badge-soft">+' + s.xp + ' XP</div></div>';
+      });
+      body.appendChild(h(html + '</div>'));
+    }
+  }
+
+  if (tab === 'cal') {
+    const c = h('<div class="card"><h3>Активность</h3></div>');
+    c.appendChild(h(calendarHTML(0)));
+    c.appendChild(h('<div class="legend mt-s"><span>✎ — есть заметка</span><span>• — день оплачен XP</span><span>пунктир — день отдыха</span></div>'));
+    body.appendChild(c);
+    const tf = (state.todayFact && state.todayFact.date === dateKey() ? FACT_BY_ID[state.todayFact.id] : null) || FACT_BY_ID[state.lastFact];
+    if (tf) {
+      body.appendChild(h(`<div class="card"><h3>Факт, который ты узнал сегодня</h3>
+        <div class="fact-domain">${esc(DOMAIN_NAMES[tf.d] || 'Мозг')}</div>
+        <p class="fact-text">${esc(tf.t)}</p><p class="fact-src">${esc(tf.s)}</p></div>`));
+    }
+  }
+  return root;
+}
+
+/* ---------- процентили ---------- */
+function percentilesHTML() {
+  const age = state.settings.age || '18-25';
+  const last = state.sessions.slice(-10);
+  const blocks = {};
+  last.forEach(s => s.blocks.forEach(b => { (blocks[b.id] = blocks[b.id] || []).push(b.acc); }));
+
+  function pctOf(arr, val) {
+    if (!arr) return null;
+    for (const t of arr) if (val <= t.m) return t.p;
+    return 96;
+  }
+  const rows = [];
+  if (blocks.mem && blocks.mem.length >= 2) {
+    const v = avg(blocks.mem) * 100;
+    rows.push({ n: 'N-back + Струп', v: Math.round(v) + '%', p: pctOf(NORMS.nback, v), src: 'по средним для 18–23 лет' });
+  }
+  if (blocks.logic && blocks.logic.length >= 2) {
+    const v = avg(blocks.logic) * 100;
+    rows.push({ n: 'Логика и гибкость', v: Math.round(v) + '%', p: pctOf(NORMS.stroop, v), src: 'по нормативам Струпа (18–34)' });
+  }
+  if (blocks.rat && blocks.rat.length >= 2) {
+    const v = avg(blocks.rat) * 100;
+    rows.push({ n: 'RAT (тройки слов)', v: Math.round(v) + '%', p: pctOf(NORMS.rat, v), src: 'ориентир по RAT-RUS' });
+  }
+  if (blocks.creat && blocks.creat.length >= 2) {
+    const v = avg(blocks.creat) * 100;
+    rows.push({ n: 'AUT: беглость и гибкость', v: Math.round(v) + '/100', p: null, src: 'популяционных норм нет' });
+  }
+
+  let html = '<div class="card"><h3>Процентили</h3>';
+  if (!rows.length) {
+    html += '<p class="muted">Данных для процентилей пока недостаточно — нужно минимум две сессии по упражнению. Пока ориентируйся на личный прогресс выше.</p>';
+  } else {
+    html += '<p class="dim">Возрастная группа: ' + esc(age) + '</p>';
+    rows.forEach(r => {
+      html += '<div class="pct-row"><div><div class="t">' + esc(r.n) + '</div>' +
+        '<div class="d">Твой результат: ' + esc(r.v) + ' · ' + esc(r.src) + '</div>' +
+        (r.p == null ? '<div class="d">Сравнивай только с собой</div>' :
+          '<div class="pct-bar"><i style="width:' + r.p + '%"></i></div>') + '</div>' +
+        '<div style="font-weight:800;text-align:right">' + (r.p == null ? '—' : '≈' + r.p + '<div class="dim" style="font-size:.62rem;font-weight:400">процентиль</div>') + '</div></div>';
+    });
+  }
+  html += '<div class="disclaimer">Ориентировочно, не является диагностикой. Процентили рассчитаны по опубликованным средним, приблизительны и не заменяют нейропсихологическое обследование.</div></div>';
+  return html;
+}
+
+/* ---------- достижения ---------- */
+function viewAch() {
+  const root = h('<div class="screen"></div>');
+  const got = ACHIEVEMENTS.filter(a => state.ach[a.id]).length;
+  root.appendChild(h('<div class="topbar"><div class="brand"><span class="orb"></span> Награды</div></div>'));
+  root.appendChild(h(`<div class="card">
+    <div class="spread"><h2>${got} из ${ACHIEVEMENTS.length}</h2><span class="chip">${Math.round(got / ACHIEVEMENTS.length * 100)}%</span></div>
+    <div class="bar mt-s"><i style="width:${got / ACHIEVEMENTS.length * 100}%"></i></div>
+    <p class="dim mt-s">Достижения не дают XP — это отметки прогресса.</p>
+  </div>`));
+  const c = h('<div class="card"><h3>Коллекция</h3></div>');
+  ACHIEVEMENTS.forEach(a => {
+    const on = !!state.ach[a.id];
+    const when = on ? ' · получено ' + fmtShort(state.ach[a.id].slice(0, 10)) : '';
+    c.appendChild(h(`<div class="ach ${on ? '' : 'locked'}">
+      <div class="badge">${a.icon}</div>
+      <div><div class="t">${esc(a.title)}</div><div class="d">${esc(a.desc)}${when}</div></div>
+    </div>`));
+  });
+  root.appendChild(c);
+  return root;
+}
+
+/* ---------- дневник ---------- */
+function viewDiary() {
+  const root = h('<div class="screen"></div>');
+  root.appendChild(h('<div class="topbar"><div class="brand"><span class="orb"></span> Дневник</div></div>'));
+  const c = h('<div class="card"><h3>Заметки</h3></div>');
+  if (!state.diary.length) {
+    c.appendChild(h('<p class="muted">Пока нет заметок. Их можно добавить после завершения сессии.</p>'));
+  }
+  state.diary.forEach(n => {
+    c.appendChild(h(`<div class="list-item" style="align-items:flex-start">
+      <div class="grow"><div class="t">${fmtDate(n.date)}</div>
+      <div class="d" style="white-space:pre-wrap;margin-top:4px;color:var(--text);font-size:.9rem">${esc(n.text)}</div></div>
+      <div class="row" style="flex:0 0 auto">
+        <button class="btn ghost small" data-edit="${n.id}" aria-label="Изменить">✎</button>
+        <button class="btn ghost small" data-del="${n.id}" aria-label="Удалить">✕</button>
+      </div></div>`));
+  });
+  root.appendChild(c);
+
+  $$('[data-edit]', root).forEach(b => b.onclick = () => {
+    const n = state.diary.find(x => x.id === b.dataset.edit);
+    if (!n) return;
+    openModal(`<h2>Заметка · ${esc(fmtDate(n.date))}</h2>
+      <textarea id="edit-in">${esc(n.text)}</textarea>
+      <div class="btn-row mt"><button class="btn ghost" data-close>Отмена</button>
+      <button class="btn primary" id="edit-save">Сохранить</button></div>`);
+    $('#edit-save').onclick = () => {
+      const v = $('#edit-in').value.trim();
+      if (v) n.text = v;
+      n.updated = new Date().toISOString();
+      save(true); $('#overlay').innerHTML = ''; go('diary'); toast('Заметка обновлена');
+    };
+  });
+
+  $$('[data-del]', root).forEach(b => b.onclick = () => {
+    const n = state.diary.find(x => x.id === b.dataset.del);
+    if (!n) return;
+    openModal(`<h2>Удалить заметку?</h2><p class="muted">${esc(n.text.slice(0, 90))}…</p>
+      <div class="btn-row mt"><button class="btn ghost" data-close>Отмена</button>
+      <button class="btn magenta" id="del-yes">Удалить</button></div>`);
+    $('#del-yes').onclick = () => {
+      state.diary = state.diary.filter(x => x.id !== n.id);
+      if (!state.diary.some(x => x.date === n.date) && state.days[n.date]) state.days[n.date].note = false;
+      save(true); $('#overlay').innerHTML = ''; go('diary'); toast('Заметка удалена');
+    };
+  });
+  return root;
+}
+
+/* ---------- настройки ---------- */
+function viewSettings() {
+  const S = state.settings;
+  const root = h('<div class="screen"></div>');
+  root.appendChild(h('<div class="topbar"><div class="brand"><span class="orb"></span> Настройки</div></div>'));
+
+  root.appendChild(h(`<div class="card">
+    <h3>Сессия</h3>
+    <div class="setting"><div><div class="lbl">Длительность</div><div class="hint">${MODES[S.mode].label} · ${MODES[S.mode].name.toLowerCase()}</div></div></div>
+    <div class="seg mb" id="mode-seg">
+      ${Object.keys(MODES).map(k => '<button data-mode="' + k + '" aria-pressed="' + (S.mode === k) + '">' + MODES[k].name + '</button>').join('')}
+    </div>
+    <div class="setting"><div><div class="lbl">Без таймера</div><div class="hint">Упражнения без ограничения времени, длительность фиксируется</div></div>
+      <label class="switch"><input type="checkbox" id="s-notimer" ${S.noTimer ? 'checked' : ''}><span></span></label></div>
+    <div class="setting"><div><div class="lbl">Разминка перед сессией</div><div class="hint">1 минута простого упражнения на внимание</div></div>
+      <label class="switch"><input type="checkbox" id="s-warmup" ${S.warmup ? 'checked' : ''}><span></span></label></div>
+  </div>`));
+
+  root.appendChild(h(`<div class="card">
+    <h3>Сложность</h3>
+    <div class="setting"><div><div class="lbl">Заморозить уровень</div><div class="hint">Уровни не меняются автоматически</div></div>
+      <label class="switch"><input type="checkbox" id="s-freeze" ${S.freeze ? 'checked' : ''}><span></span></label></div>
+    <div class="grid4 mt-s">
+      ${EX_ORDER.map(k => '<div class="tile"><div class="k">' + EX_META[k].short + '</div><div class="v">' + (S.level[k] || 1) + '</div></div>').join('')}
+    </div>
+    <p class="dim mt-s">Уровень растёт при точности ≥ 80% и снижается при < 50%. Всего 10 уровней.</p>
+  </div>`));
+
+  root.appendChild(h(`<div class="card">
+    <h3>Удобство</h3>
+    <div class="setting"><div><div class="lbl">Звук</div><div class="hint">Короткие сигналы за ответы</div></div>
+      <label class="switch"><input type="checkbox" id="s-sound" ${S.sound ? 'checked' : ''}><span></span></label></div>
+    <div class="setting"><div><div class="lbl">Вибрация</div><div class="hint">На устройствах, где поддерживается</div></div>
+      <label class="switch"><input type="checkbox" id="s-haptics" ${S.haptics ? 'checked' : ''}><span></span></label></div>
+    <div class="setting"><div><div class="lbl">Подсказки</div><div class="hint">Показывать верный ответ после ошибки</div></div>
+      <label class="switch"><input type="checkbox" id="s-hints" ${S.hints ? 'checked' : ''}><span></span></label></div>
+    <div class="setting"><div><div class="lbl">Факты перед сессией</div><div class="hint">Экран «Факт дня»</div></div>
+      <label class="switch"><input type="checkbox" id="s-facts" ${S.showFacts ? 'checked' : ''}><span></span></label></div>
+    <div class="setting"><div><div class="lbl">Светлая тема</div><div class="hint">Сейчас: ${S.theme === 'light' ? 'светлая' : 'тёмная'}</div></div>
+      <label class="switch"><input type="checkbox" id="s-theme" ${S.theme === 'light' ? 'checked' : ''}><span></span></label></div>
+    <div class="setting"><div><div class="lbl">Размер шрифта</div><div class="hint">${['Мелкий', 'Обычный', 'Крупный'][S.fontSize - 1] || 'Обычный'}</div></div>
+      <div class="seg" style="max-width:150px" id="fs-seg">
+        ${[1, 2, 3].map(n => '<button data-fs="' + n + '" aria-pressed="' + (S.fontSize === n) + '">A' + n + '</button>').join('')}
+      </div></div>
+    <div class="setting"><div><div class="lbl">Возрастная группа</div><div class="hint">Для ориентировочных процентилей</div></div>
+      <select id="s-age" style="width:auto;min-width:128px;min-height:44px">
+        ${['18-25', '26-34', '35-49', '50+'].map(a => '<option value="' + a + '" ' + (S.age === a ? 'selected' : '') + '>' + a + '</option>').join('')}
+      </select></div>
+  </div>`));
+
+  root.appendChild(h(`<div class="card">
+    <h3>Данные</h3>
+    <p class="dim">Всё хранится локально в этом браузере. Экспорт — резервная копия на случай очистки данных.</p>
+    <div class="btn-row mt-s">
+      <button class="btn ghost" id="d-export">Экспорт JSON</button>
+      <button class="btn ghost" id="d-import">Импорт</button>
+    </div>
+    <input type="file" id="d-file" accept="application/json,.json" class="hidden">
+    <button class="btn magenta mt" id="d-reset">Сбросить прогресс</button>
+    <p class="dim mt-s">Версия ${APP_VERSION} · ключ хранилища <span class="kbd">${STORAGE_KEY}</span></p>
+  </div>`));
+
+  root.appendChild(h(`<div class="card">
+    <h3>О приложении</h3>
+    <p class="muted">Ежедневная когнитивная тренировка: память, внимание, логика, творчество, сообразительность и метакогниция.</p>
+    <p class="dim">Тренировки развивают навык решения этих задач. Перенос на общий интеллект в исследованиях невелик и обсуждается. Приложение не заменяет диагностику и консультацию специалиста.</p>
+    <button class="btn ghost mt-s" id="show-onb">Показать вступление</button>
+  </div>`));
+
+  $$('#mode-seg [data-mode]', root).forEach(b => b.onclick = () => { S.mode = b.dataset.mode; save(true); go('settings'); });
+  $('#s-notimer', root).onchange = e => { S.noTimer = e.target.checked; save(true); };
+  $('#s-warmup', root).onchange = e => { S.warmup = e.target.checked; save(true); };
+  $('#s-freeze', root).onchange = e => {
+    S.freeze = e.target.checked; save(true);
+    toast(e.target.checked ? 'Уровни заморожены' : 'Адаптация уровней включена');
+  };
+  $('#s-sound', root).onchange = e => { S.sound = e.target.checked; save(true); if (e.target.checked) beep('ok'); };
+  $('#s-haptics', root).onchange = e => { S.haptics = e.target.checked; save(true); if (e.target.checked) haptic(25); };
+  $('#s-hints', root).onchange = e => { S.hints = e.target.checked; save(true); };
+  $('#s-facts', root).onchange = e => { S.showFacts = e.target.checked; save(true); };
+  $('#s-theme', root).onchange = e => { S.theme = e.target.checked ? 'light' : 'dark'; applyTheme(); save(true); };
+  $('#s-age', root).onchange = e => { S.age = e.target.value; save(true); toast('Возрастная группа: ' + e.target.value); };
+  $$('#fs-seg [data-fs]', root).forEach(b => b.onclick = () => {
+    S.fontSize = Number(b.dataset.fs); applyFontSize(); save(true); go('settings');
+  });
+  $('#d-export', root).onclick = exportData;
+  $('#d-import', root).onclick = () => $('#d-file', root).click();
+  $('#d-file', root).onchange = e => importData(e.target.files[0]);
+  $('#d-reset', root).onclick = resetData;
+  $('#show-onb', root).onclick = () => go('onboarding');
+  return root;
+}
+
+function applyTheme() {
+  document.body.dataset.theme = state.settings.theme === 'light' ? 'light' : 'dark';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', state.settings.theme === 'light' ? '#eef1fb' : '#0a0a14');
+}
+function applyFontSize() {
+  document.documentElement.dataset.fs = String(state.settings.fontSize || 2);
+}
+
+/* ---------- экспорт / импорт / сброс ---------- */
+function exportData() {
+  try {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'brain-trainer-' + dateKey() + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast('Файл резервной копии готов');
+  } catch (e) { toast('Не удалось создать файл'); }
+}
+function importData(file) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    let obj;
+    try {
+      obj = JSON.parse(r.result);
+      if (!obj || typeof obj !== 'object' || !obj.settings) throw new Error('bad');
+    } catch (e) { toast('Файл не похож на резервную копию'); return; }
+    openModal(`<h2>Импортировать данные?</h2>
+      <p class="muted">Текущий прогресс будет заменён. Сессий в файле: ${(obj.sessions || []).length}.</p>
+      <div class="btn-row mt"><button class="btn ghost" data-close>Отмена</button>
+      <button class="btn primary" id="imp-yes">Импортировать</button></div>`);
+    $('#imp-yes').onclick = () => {
+      state = deepMerge(defaultState(), obj);
+      save(true); applyTheme(); applyFontSize();
+      $('#overlay').innerHTML = '';
+      go('home'); toast('Данные импортированы');
+    };
+  };
+  r.readAsText(file);
+}
+function resetData() {
+  openModal(`<h2>Сбросить весь прогресс?</h2>
+    <p class="muted">Сессии, XP, достижения и заметки будут удалены. Это нельзя отменить.</p>
+    <div class="btn-row mt"><button class="btn ghost" data-close>Отмена</button>
+    <button class="btn magenta" id="r1">Продолжить</button></div>`);
+  $('#r1').onclick = () => {
+    openModal(`<h2>Точно сбросить?</h2>
+      <p class="muted">Шаг 2 из 2. Совет: сначала сделай экспорт.</p>
+      <div class="btn-row mt"><button class="btn ghost" data-close>Отмена</button>
+      <button class="btn magenta" id="r2">Да, сбросить</button></div>`);
+    $('#r2').onclick = () => {
+      state = defaultState();
+      state.settings.onboarded = false;
+      save(true); applyTheme(); applyFontSize();
+      $('#overlay').innerHTML = '';
+      go('onboarding'); toast('Прогресс сброшен');
+    };
+  };
+}
+
+/* ---------- оплата пропуска ---------- */
+function paySkip(dateK) {
+  if (state.xp < XP_SKIP_COST) { toast('Недостаточно XP'); return; }
+  openModal(`<h2>Оплатить пропуск?</h2>
+    <p class="muted">День ${esc(fmtDate(dateK))} будет отмечен как закрытый. Спишется ${XP_SKIP_COST} XP.</p>
+    <div class="btn-row mt"><button class="btn ghost" data-close>Отмена</button>
+    <button class="btn primary" id="pay-yes">Списать XP</button></div>`);
+  $('#pay-yes').onclick = () => {
+    state.xp -= XP_SKIP_COST;
+    const d = state.days[dateK] || {};
+    d.paid = true; state.days[dateK] = d;
+    recomputeStreak();
+    save(true);
+    $('#overlay').innerHTML = '';
+    checkAchievements({ paidSkip: true });
+    go('home'); toast('Пропуск закрыт, серия сохранена');
+  };
+}
+function findMissedDay() {
+  if (!state.sessions.length) return null;
+  const today = dateKey();
+  for (let i = 1; i <= 3; i++) {
+    const k = addDays(today, -i);
+    if (isRestDay(k)) continue;
+    const d = state.days[k];
+    if (!d || (!d.sessions && !d.paid)) return k;
+  }
+  return null;
+}
+
+/* ---------- онбординг ---------- */
+function viewOnboarding() {
+  const slides = [
+    { art: '◈', t: 'Ежедневная тренировка', d: 'Четыре коротких упражнения: память и внимание, логика и гибкость, творчество, сообразительность. Около 25 минут в стандартном режиме.' },
+    { art: '◎', t: 'Как устроена сессия', d: 'Каждое упражнение — 5–8 минут. Между блоками короткая пауза с дыханием. Сложность подстраивается: растёт при точности 80%+ и снижается ниже 50%.' },
+    { art: '⊙', t: 'Метакогниция', d: 'После каждого блока приложение спросит, насколько ты уверен. Затем покажет фактическую точность и расхождение между ними. Так тренируется калибровка.' },
+    { art: '✦', t: 'Прогресс и XP', d: 'XP копится и тратится только на пропуск дня (300 XP). Шесть дней тренировок, седьмой — отдых: серия не сбрасывается.' }
+  ];
+  let i = 0;
+  const root = h('<div class="screen"></div>');
+  function draw() {
+    const s = slides[i];
+    root.innerHTML = '';
+    root.appendChild(h(`<div class="card center" style="margin-top:4vh">
+      <div class="onb-art">${s.art}</div>
+      <h2>${esc(s.t)}</h2>
+      <p class="muted">${esc(s.d)}</p>
+      <div class="onb-dots">${slides.map((_, k) => '<i class="' + (k === i ? 'on' : '') + '"></i>').join('')}</div>
+      <button class="btn primary mt" id="onb-next">${i < slides.length - 1 ? 'Дальше' : 'Начать'}</button>
+      ${i < slides.length - 1 ? '<button class="btn ghost mt-s" id="onb-skip">Пропустить</button>' : ''}
+    </div>`));
+    $('#onb-next', root).onclick = () => {
+      if (i < slides.length - 1) { i++; draw(); } else finish();
+    };
+    const sk = $('#onb-skip', root);
+    if (sk) sk.onclick = finish;
+  }
+  function finish() {
+    state.settings.onboarded = true;
+    save(true);
+    go('home');
+  }
+  draw();
+  return root;
+}
+
+/* ============================================================
+   ЗАПУСК ПРИЛОЖЕНИЯ И PWA
+   ============================================================ */
+
+function init() {
+  const existed = loadState();
+  if (!existed) {
+    // Первый запуск: база по умолчанию, приветственный онбординг
+    state = defaultState();
+    applyTheme();
+    applyFontSize();
+    initNeural();
+    bindGlobal();
+    initSW();
+    go('onboarding');
+    return;
+  }
+  applyTheme();
+  applyFontSize();
+  initNeural();
+  recomputeStreak();
+  bindGlobal();
+  initSW();
+
+  // Если есть черновик — начинаем с главного, где есть кнопка «Продолжить»
+  go('home');
+
+  if (!storageOK) {
+    toast('Хранилище недоступно: прогресс не сохранится. Проверьте настройки браузера.', 7000);
+  }
+}
+
+/* ---------- глобальные обработчики ---------- */
+function bindGlobal() {
+  $$('#navbar button').forEach(b => b.onclick = () => {
+    const target = b.dataset.nav;
+    if (session && session.stage !== 'done' && currentRoute === 'session') {
+      openModal(`<h2>Выйти из сессии?</h2>
+        <p class="muted">Прогресс сохранится как черновик — можно будет продолжить позже.</p>
+        <div class="btn-row mt"><button class="btn ghost" data-close>Остаться</button>
+        <button class="btn primary" id="leave-yes">Выйти</button></div>`);
+      $('#leave-yes').onclick = () => {
+        $('#overlay').innerHTML = '';
+        persistDraft();
+        go(target);
+      };
+      return;
+    }
+    go(target);
+  });
+
+  // Защита от случайного закрытия/перезагрузки во время активной сессии
+  window.addEventListener('beforeunload', e => {
+    if (session && session.stage !== 'done' && currentRoute === 'session') {
+      e.preventDefault();
+      e.returnValue = '';
+      return '';
+    }
+  });
+
+  // Сохранение при уходе в фон или закрытии
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (session && session.stage !== 'done') persistDraft();
+      save(true);
+    } else if (session && session.stage === 'task' && sessionPaused) {
+      // ничего не делаем: пользователь сам снимет паузу
+    }
+  });
+  window.addEventListener('pagehide', () => save(true));
+
+  // Блокировка контекстного меню на кнопках-стимулах не нужна,
+  // но двойной тап на iOS не должен масштабировать интерфейс
+  document.addEventListener('dblclick', e => {
+    if (e.target.closest && e.target.closest('.btn,.opt-btn,.fig-opt,.nback-cell')) e.preventDefault();
+  });
+}
+
+/* ---------- service worker и баннер обновления ---------- */
+let waitingWorker = null, refreshing = false;
+
+function initSW() {
+  if (!('serviceWorker' in navigator)) return;
+  if (location.protocol === 'file:') return;  // при открытии файла напрямую SW недоступен
+
+  // При самой первой установке страница ещё не управляется SW.
+  // В этом случае перезагружать её не нужно (иначе мигание при первом визите).
+  const hadController = !!navigator.serviceWorker.controller;
+
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js', { scope: './' }).then(reg => {
+      if (reg.waiting && hadController) showUpdateBanner(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdateBanner(nw);
+        });
+      });
+    }).catch(err => {
+      console.warn('Service worker не зарегистрирован', err);
+    });
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing || !hadController) return;
+      refreshing = true;
+      location.reload();
+    });
+  });
+}
+
+function showUpdateBanner(worker) {
+  if (document.querySelector('.update-banner')) return;
+  waitingWorker = worker;
+  const b = h(`<div class="update-banner">
+    <span>Доступна новая версия</span>
+    <button class="btn" id="sw-update">Обновить</button>
+  </div>`);
+  document.body.appendChild(b);
+  $('#sw-update', b).onclick = () => {
+    if (waitingWorker) waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+    else location.reload();
+  };
+}
+
+/* ---------- старт ---------- */
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+
+</script>
+</body>
+</html>
